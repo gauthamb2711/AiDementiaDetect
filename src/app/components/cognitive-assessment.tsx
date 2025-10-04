@@ -8,7 +8,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves } from "lucide-react";
+import { Loader2, Mic, MicOff, Waves, HelpCircle } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { Badge } from "@/components/ui/badge";
 
 const initialState: FormState = {
   success: false,
@@ -32,17 +39,92 @@ function SubmitButton() {
   );
 }
 
+const memoryWords = ["River", "Truck", "Green", "Piano", "Sun"];
+
+function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
+  const [gameState, setGameState] = useState<"idle" | "memorizing" | "recalling" | "finished">("idle");
+  const [countdown, setCountdown] = useState(15);
+  const timerRef = useRef<NodeJS.Timeout>();
+
+  useEffect(() => {
+    if (gameState === "memorizing" && countdown > 0) {
+      timerRef.current = setTimeout(() => setCountdown(c => c - 1), 1000);
+    } else if (gameState === "memorizing" && countdown === 0) {
+      setGameState("recalling");
+    }
+    return () => clearTimeout(timerRef.current);
+  }, [gameState, countdown]);
+
+  const startMemorizing = () => {
+    setGameState("memorizing");
+    setCountdown(15);
+  };
+  
+  const handleRecall = () => {
+    setGameState("finished");
+    onComplete(`The user was asked to remember the words: ${memoryWords.join(', ')}. `);
+  };
+
+
+  if (gameState === "idle") {
+    return (
+        <Button variant="outline" onClick={startMemorizing} className="w-full">
+            Start a 15-second Memory Task
+        </Button>
+    );
+  }
+
+  if (gameState === "memorizing") {
+    return (
+      <div className="p-4 border rounded-lg bg-secondary/50 text-center space-y-3 animate-in fade-in-0">
+        <h4 className="font-semibold">Memorize these words:</h4>
+        <div className="flex justify-center gap-4 flex-wrap">
+          {memoryWords.map((word) => (
+            <Badge key={word} variant="secondary" className="text-lg px-4 py-1">{word}</Badge>
+          ))}
+        </div>
+        <p className="text-sm text-primary font-semibold">Time remaining: {countdown}s</p>
+      </div>
+    );
+  }
+
+  if (gameState === "recalling") {
+    handleRecall();
+    return (
+      <div className="p-4 border rounded-lg bg-green-100/50 text-green-800 text-center space-y-2 animate-in fade-in-0">
+        <h4 className="font-semibold">Time's up!</h4>
+        <p className="text-sm">Please type the words you remember into the text box below. Then add any other thoughts or descriptions you'd like to include for the analysis.</p>
+      </div>
+    )
+  }
+
+  return null;
+}
+
 export default function CognitiveAssessment() {
   const [state, formAction] = useFormState(runCognitiveAnalysis, initialState);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const memoryTaskResultRef = useRef<string>("");
   const { toast } = useToast();
 
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  
+  const handleMemoryTaskComplete = (result: string) => {
+    memoryTaskResultRef.current = result;
+  };
+  
+  const customFormAction = (formData: FormData) => {
+      const userInput = formData.get('userInput') as string;
+      const combinedInput = memoryTaskResultRef.current + userInput;
+      formData.set('userInput', combinedInput);
+      formAction(formData);
+  }
+
 
   const handleStartRecording = async () => {
     try {
@@ -55,7 +137,7 @@ export default function CognitiveAssessment() {
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         audioChunksRef.current = [];
         handleTranscription(audioBlob);
-        stream.getTracks().forEach(track => track.stop()); // Stop the microphone stream
+        stream.getTracks().forEach(track => track.stop());
       };
       mediaRecorderRef.current.start();
       setIsRecording(true);
@@ -89,7 +171,7 @@ export default function CognitiveAssessment() {
 
       if (result.transcription) {
         if (textareaRef.current) {
-          textareaRef.current.value = result.transcription;
+          textareaRef.current.value = (textareaRef.current.value ? textareaRef.current.value + ' ' : '') + result.transcription;
         }
       } else {
         toast({
@@ -107,6 +189,7 @@ export default function CognitiveAssessment() {
     if (state.success && state.data) {
       setResult(state.data);
       formRef.current?.reset();
+      memoryTaskResultRef.current = "";
     } else if (!state.success && state.message) {
       toast({
         variant: "destructive",
@@ -127,18 +210,35 @@ export default function CognitiveAssessment() {
   return (
     <Card className="w-full max-w-2xl shadow-xl rounded-xl">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Cognitive Assessment</CardTitle>
+        <CardTitle className="font-headline text-2xl flex items-center justify-between">
+          <span>Cognitive Assessment</span>
+           <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7">
+                  <HelpCircle className="h-5 w-5 text-muted-foreground" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="end" className="max-w-xs">
+                <p>This tool helps with an initial cognitive screening. You can type, speak, or complete a memory task. The AI will analyze your input for cognitive markers.</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </CardTitle>
         <CardDescription>
-          Describe a recent experience, a memory, or complete a simple task in the text box below. You can type your response or use the microphone to record your voice. Please be as detailed as possible.
+          Describe a recent experience, a memory, or complete one of the tasks below. Please be as detailed as possible for a more accurate analysis.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form ref={formRef} action={formAction} className="space-y-6">
+        <div className="space-y-4 mb-6">
+            <MemoryGame onComplete={handleMemoryTaskComplete} />
+        </div>
+        <form ref={formRef} action={customFormAction} className="space-y-6">
           <div className="relative">
             <Textarea
               ref={textareaRef}
               name="userInput"
-              placeholder="For example, you could describe what you did yesterday, retell a story you recently heard, or explain the steps to make a cup of tea..."
+              placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
               className="min-h-[180px] text-base pr-20"
               required
               disabled={isRecording || isTranscribing}
@@ -155,8 +255,8 @@ export default function CognitiveAssessment() {
                 {isRecording ? <MicOff /> : <Mic />}
               </Button>
             </div>
-            {(isRecording || isTranscribing) && (
-              <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm">
+             {(isRecording || isTranscribing) && (
+              <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm z-20">
                 {isRecording ? (
                     <>
                         <Waves className="h-10 w-10 text-destructive animate-pulse" />
