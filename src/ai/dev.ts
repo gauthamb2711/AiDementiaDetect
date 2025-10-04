@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/generate-cognitive-observations.ts';
+import '@/ai/flows/generate-clinical-recommendation.ts';
+import '@/ai/flows/analyze-user-input-for-dementia-signs.ts';
+import '@/ai/flows/generate-dementia-risk-score.ts';
