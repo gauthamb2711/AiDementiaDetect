@@ -25,7 +25,7 @@ const ClockDrawingTest: React.FC<ClockDrawingTestProps> = ({ onComplete, isAnaly
   const clearCanvas = () => {
     const ctx = getCanvasContext();
     if (ctx && canvasRef.current) {
-      ctx.fillStyle = 'hsl(var(--card))';
+      ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
       setHasDrawn(false);
     }
@@ -83,7 +83,7 @@ const ClockDrawingTest: React.FC<ClockDrawingTestProps> = ({ onComplete, isAnaly
 
     if (ctx && currentPos && lastPos) {
       ctx.beginPath();
-      ctx.strokeStyle = 'hsl(var(--foreground))';
+      ctx.strokeStyle = '#000000';
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.moveTo(lastPos.x, lastPos.y);
