@@ -143,7 +143,7 @@ export default function CognitiveAssessment() {
               required
               disabled={isRecording || isTranscribing}
             />
-            <div className="absolute top-3 right-3 flex flex-col gap-2">
+            <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
               <Button 
                 type="button" 
                 size="icon"
