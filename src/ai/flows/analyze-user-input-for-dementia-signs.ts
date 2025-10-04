@@ -35,7 +35,22 @@ const analyzeUserInputForDementiaSignsPrompt = ai.definePrompt({
   name: 'analyzeUserInputForDementiaSignsPrompt',
   input: {schema: AnalyzeUserInputForDementiaSignsInputSchema},
   output: {schema: AnalyzeUserInputForDementiaSignsOutputSchema},
-  prompt: `You are an expert cognitive assessment assistant for early-stage dementia detection.\n\nAnalyze the following input for early signs of dementia:\n- Memory issues (forgetting, repetition)\n- Speech patterns (slow, pauses, incorrect words)\n- Cognitive task performance (attention, logic)\n\nInput: {{{user_input}}}\n\nProvide a simple risk score (0-100) indicating likelihood of early-stage dementia.\nGive observations in plain language.\nGive recommendation: e.g., \"Needs clinical referral\" or \"Normal\".\nIdentify specific strengths and weaknesses from the user's input, categorizing them into areas like 'Memory', 'Speech', 'Logic', 'Attention'.\n\nOutput Format:\n- Risk Score: __%\n- Observations: __\n- Recommendation: __\n- Strengths and Weaknesses: __`,
+  prompt: `You are an expert cognitive assessment assistant for early-stage dementia detection.
+
+First, detect the language of the user input. It will be one of English, Tamil, Hindi, or a mix.
+
+Then, analyze the following input in its detected language for early signs of dementia:
+- Memory issues (forgetting, repetition)
+- Speech patterns (slow, pauses, incorrect words)
+- Cognitive task performance (attention, logic)
+
+Input: {{{user_input}}}
+
+Provide your analysis in the detected language.
+- Risk Score: A risk score (0-100) indicating likelihood of early-stage dementia.
+- Observations: Plain language observations regarding memory, speech, and cognition.
+- Recommendation: Suggest either 'Needs clinical referral' or 'Normal'.
+- Strengths and Weaknesses: Identify specific strengths and weaknesses from the user's input, categorizing them into areas like 'Memory', 'Speech', 'Logic', 'Attention'.`,
 });
 
 const analyzeUserInputForDementiaSignsFlow = ai.defineFlow(
