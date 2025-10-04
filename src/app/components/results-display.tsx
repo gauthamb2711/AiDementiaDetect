@@ -1,10 +1,11 @@
 "use client";
 
-import { Activity, BrainCircuit, MessageCircle, RefreshCw } from "lucide-react";
+import { Activity, BrainCircuit, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { type AnalysisResult } from "@/app/actions";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 
 interface ResultsDisplayProps {
   result: AnalysisResult;
@@ -76,6 +77,46 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
           <p className="text-foreground/80 p-4 bg-secondary rounded-lg border">
             {result.observations}
           </p>
+        </div>
+
+        <Separator />
+        
+        <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-foreground text-center">
+              Strengths & Weaknesses
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <ThumbsUp className="h-5 w-5 text-chart-2" />
+                  <h4 className="font-semibold text-foreground">Strengths</h4>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {result.strengthsAndWeaknesses?.strengths.length > 0 ? (
+                    result.strengthsAndWeaknesses.strengths.map((strength, index) => (
+                      <Badge key={index} variant="secondary" className="bg-chart-2/10 text-chart-2 border-chart-2/20">{strength}</Badge>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No specific strengths identified.</p>
+                  )}
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <ThumbsDown className="h-5 w-5 text-destructive" />
+                  <h4 className="font-semibold text-foreground">Areas for Attention</h4>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {result.strengthsAndWeaknesses?.weaknesses.length > 0 ? (
+                    result.strengthsAndWeaknesses.weaknesses.map((weakness, index) => (
+                      <Badge key={index} variant="destructive" className="bg-destructive/10 text-destructive border-destructive/20">{weakness}</Badge>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No specific areas for attention identified.</p>
+                  )}
+                </div>
+              </div>
+            </div>
         </div>
 
         <Separator />

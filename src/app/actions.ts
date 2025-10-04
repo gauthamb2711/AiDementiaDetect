@@ -11,6 +11,10 @@ export type AnalysisResult = {
   riskScore: number;
   observations: string;
   recommendation: string;
+  strengthsAndWeaknesses: {
+    strengths: string[];
+    weaknesses: string[];
+  };
 };
 
 export type FormState = {
