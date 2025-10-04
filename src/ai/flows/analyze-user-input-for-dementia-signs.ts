@@ -19,11 +19,12 @@ export type AnalyzeUserInputForDementiaSignsInput = z.infer<typeof AnalyzeUserIn
 const AnalyzeUserInputForDementiaSignsOutputSchema = z.object({
   riskScore: z.number().describe('A risk score (0-100) indicating the likelihood of early-stage dementia.'),
   observations: z.string().describe('Plain language observations regarding memory, speech, and cognition.'),
-  recommendation: z.string().describe("A recommendation based on the risk score and observations, suggesting either 'Needs clinical referral' or 'Normal'."),
+  recommendation: z.string().describe("A summary recommendation based on the risk score, which will be one of 'Normal', 'Monitor', or 'Needs Clinical Referral'."),
   strengthsAndWeaknesses: z.object({
     strengths: z.array(z.string()).describe('A list of cognitive areas where the user showed strong performance.'),
     weaknesses: z.array(z.string()).describe('A list of cognitive areas where the user showed weak performance.'),
   }).describe('A breakdown of cognitive strengths and weaknesses.'),
+  nextSteps: z.array(z.string()).describe('A list of actionable next steps or tips for the user.'),
 });
 export type AnalyzeUserInputForDementiaSignsOutput = z.infer<typeof AnalyzeUserInputForDementiaSignsOutputSchema>;
 
@@ -47,10 +48,14 @@ Then, analyze the following input in its detected language for early signs of de
 Input: {{{user_input}}}
 
 Provide your analysis in the detected language.
-- Risk Score: A risk score (0-100) indicating likelihood of early-stage dementia.
+- Risk Score: A risk score (0-100) indicating the likelihood of early-stage dementia.
 - Observations: Plain language observations regarding memory, speech, and cognition.
-- Recommendation: Suggest either 'Needs clinical referral' or 'Normal'.
-- Strengths and Weaknesses: Identify specific strengths and weaknesses from the user's input, categorizing them into areas like 'Memory', 'Speech', 'Logic', 'Attention'.`,
+- Strengths and Weaknesses: Identify specific strengths and weaknesses from the user's input, categorizing them into areas like 'Memory', 'Speech', 'Logic', 'Attention'.
+
+Based on the risk score, generate a 'recommendation' and a list of 'nextSteps':
+- If risk is low (0-33): Recommendation is 'Normal'. Next steps should include general brain health tips (e.g., 'Read for 20 minutes daily', 'Try a new puzzle').
+- If risk is medium (34-66): Recommendation is 'Monitor'. Next steps should suggest specific cognitive exercises related to weaknesses and lifestyle adjustments (e.g., 'Try memory games to improve recall', 'Ensure 7-8 hours of sleep').
+- If risk is high (67-100): Recommendation is 'Needs Clinical Referral'. Next steps should strongly advise consulting a healthcare professional and preparing for the visit (e.g., 'Schedule an appointment with your doctor', 'Share these results with your healthcare provider').`,
 });
 
 const analyzeUserInputForDementiaSignsFlow = ai.defineFlow(

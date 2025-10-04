@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, BrainCircuit, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Activity, BrainCircuit, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, AlertCircle, CheckCircle2, ShieldAlert, Lightbulb } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { type AnalysisResult } from "@/app/actions";
@@ -12,16 +12,30 @@ interface ResultsDisplayProps {
   onNewAnalysis: () => void;
 }
 
-const getRiskColor = (score: number) => {
-  if (score > 66) return "hsl(var(--destructive))";
-  if (score > 33) return "hsl(var(--chart-4))";
-  return "hsl(var(--chart-2))";
+const getRiskInfo = (score: number) => {
+  if (score > 66) return { 
+    color: "hsl(var(--destructive))",
+    icon: <AlertCircle className="h-8 w-8 text-destructive" />,
+    bgColor: "bg-destructive/10"
+  };
+  if (score > 33) return { 
+    color: "hsl(var(--chart-4))",
+    icon: <ShieldAlert className="h-8 w-8 text-chart-4" />,
+    bgColor: "bg-chart-4/10"
+  };
+  return { 
+    color: "hsl(var(--chart-2))",
+    icon: <CheckCircle2 className="h-8 w-8 text-chart-2" />,
+    bgColor: "bg-chart-2/10"
+  };
 };
 
 export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplayProps) {
-  const riskColor = getRiskColor(result.riskScore);
+  const riskInfo = getRiskInfo(result.riskScore);
   const recommendationColorClass = result.recommendation.toLowerCase().includes('normal')
-    ? 'text-[hsl(var(--chart-2))]'
+    ? 'text-chart-2'
+    : result.recommendation.toLowerCase().includes('monitor')
+    ? 'text-chart-4'
     : 'text-destructive';
 
   return (
@@ -47,7 +61,7 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
                     <path
                         d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                         fill="none"
-                        stroke={riskColor}
+                        stroke={riskInfo.color}
                         strokeWidth="3.5"
                         strokeDasharray={`${result.riskScore}, 100`}
                         strokeLinecap="round"
@@ -55,9 +69,15 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
                     />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-5xl font-bold" style={{ color: riskColor }}>{result.riskScore}</span>
+                    <span className="text-5xl font-bold" style={{ color: riskInfo.color }}>{result.riskScore}</span>
                     <span className="text-3xl font-bold text-muted-foreground">%</span>
                 </div>
+            </div>
+             <div className={`flex items-center justify-center gap-3 p-3 rounded-lg ${riskInfo.bgColor}`}>
+              {riskInfo.icon}
+              <p className={`font-bold text-2xl ${recommendationColorClass}`}>
+                  {result.recommendation}
+              </p>
             </div>
         </div>
 
@@ -66,7 +86,7 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground">
-              Observations
+              AI Observations
             </h3>
             <div className="flex items-center gap-3 text-muted-foreground" title="Assessment Areas">
               <BrainCircuit className="h-5 w-5"  aria-label="Memory"/>
@@ -78,8 +98,6 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
             {result.observations}
           </p>
         </div>
-
-        <Separator />
         
         <div className="space-y-6">
             <h3 className="text-lg font-semibold text-foreground text-center">
@@ -121,11 +139,18 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
 
         <Separator />
 
-        <div className="space-y-2 text-center">
-            <h3 className="text-sm font-medium text-muted-foreground tracking-wider">RECOMMENDATION</h3>
-            <p className={`font-bold text-2xl ${recommendationColorClass}`}>
-                {result.recommendation}
-            </p>
+         <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Lightbulb className="h-6 w-6 text-chart-4" />
+              <h3 className="text-lg font-semibold text-foreground">
+                AI Recommendations & Next Steps
+              </h3>
+            </div>
+            <ul className="space-y-2 list-disc list-inside text-foreground/80 p-4 bg-secondary rounded-lg border">
+              {result.nextSteps?.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ul>
         </div>
         
         <Button onClick={onNewAnalysis} className="w-full" variant="outline">

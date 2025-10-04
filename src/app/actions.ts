@@ -16,6 +16,7 @@ export type AnalysisResult = {
     strengths: string[];
     weaknesses: string[];
   };
+  nextSteps: string[];
 };
 
 export type FormState = {
