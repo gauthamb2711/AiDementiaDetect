@@ -1,6 +1,7 @@
 "use server";
 
 import { analyzeUserInputForDementiaSigns } from "@/ai/flows/analyze-user-input-for-dementia-signs";
+import { speechToText } from "@/ai/flows/speech-to-text";
 import { z } from "zod";
 
 const cognitiveAnalysisSchema = z.object({
@@ -58,5 +59,30 @@ export async function runCognitiveAnalysis(
       success: false,
       message: "An unexpected error occurred during analysis. Please try again later.",
     };
+  }
+}
+
+const speechToTextSchema = z.object({
+  audio: z.string(),
+});
+
+export async function runSpeechToText(formData: FormData): Promise<{transcription?: string; error?: string}> {
+  const validatedFields = speechToTextSchema.safeParse({
+    audio: formData.get("audio"),
+  });
+  
+  if (!validatedFields.success) {
+    return { error: 'Invalid audio data' };
+  }
+
+  try {
+    const result = await speechToText({ audioDataUri: validatedFields.data.audio });
+    if (result.transcription) {
+      return { transcription: result.transcription };
+    }
+    return { error: 'Transcription failed.' };
+  } catch(e) {
+    console.error(e);
+    return { error: 'An error occurred during transcription.' };
   }
 }

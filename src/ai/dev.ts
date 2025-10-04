@@ -5,3 +5,4 @@ import '@/ai/flows/generate-cognitive-observations.ts';
 import '@/ai/flows/generate-clinical-recommendation.ts';
 import '@/ai/flows/analyze-user-input-for-dementia-signs.ts';
 import '@/ai/flows/generate-dementia-risk-score.ts';
+import '@/ai/flows/speech-to-text.ts';
