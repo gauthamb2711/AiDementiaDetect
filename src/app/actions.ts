@@ -1,6 +1,7 @@
 "use server";
 
 import { analyzeUserInputForDementiaSigns } from "@/ai/flows/analyze-user-input-for-dementia-signs";
+import { analyzeClockDrawing } from "@/ai/flows/analyze-clock-drawing";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { z } from "zod";
 
@@ -62,6 +63,46 @@ export async function runCognitiveAnalysis(
     };
   }
 }
+
+const clockAnalysisSchema = z.object({
+  drawing: z.string(),
+});
+
+export async function runClockAnalysis(formData: FormData): Promise<FormState> {
+  const validatedFields = clockAnalysisSchema.safeParse({
+    drawing: formData.get("drawing"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: "Invalid drawing data provided.",
+    };
+  }
+  
+  try {
+    const result = await analyzeClockDrawing({
+      clockDrawing: validatedFields.data.drawing,
+    });
+    
+    if (!result) {
+        return { success: false, message: "Analysis failed. The AI model did not return a result. Please try again." };
+    }
+
+    return {
+      success: true,
+      message: "Analysis successful.",
+      data: result,
+    };
+  } catch (error) {
+    console.error("Clock Analysis Error:", error);
+    return {
+      success: false,
+      message: "An unexpected error occurred during clock analysis. Please try again later.",
+    };
+  }
+}
+
 
 const speechToTextSchema = z.object({
   audio: z.string(),

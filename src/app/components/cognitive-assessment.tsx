@@ -2,13 +2,13 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { runCognitiveAnalysis, FormState, AnalysisResult, runSpeechToText } from "@/app/actions";
+import { runCognitiveAnalysis, FormState, AnalysisResult, runSpeechToText, runClockAnalysis } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, HelpCircle } from "lucide-react";
+import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -16,6 +16,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge";
+import ClockDrawingTest from "./clock-drawing-test";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 const initialState: FormState = {
   success: false,
@@ -111,6 +114,7 @@ export default function CognitiveAssessment() {
 
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isAnalyzingClock, setIsAnalyzingClock] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   
@@ -124,6 +128,24 @@ export default function CognitiveAssessment() {
       formData.set('userInput', combinedInput);
       formAction(formData);
   }
+
+  const handleClockAnalysis = async (imageDataUrl: string) => {
+    setIsAnalyzingClock(true);
+    const formData = new FormData();
+    formData.append('drawing', imageDataUrl);
+    const clockResult = await runClockAnalysis(formData);
+    
+    if (clockResult.success && clockResult.data) {
+       setResult(clockResult.data);
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Clock Analysis Failed",
+        description: clockResult.message,
+      });
+    }
+    setIsAnalyzingClock(false);
+  };
 
 
   const handleStartRecording = async () => {
@@ -226,53 +248,64 @@ export default function CognitiveAssessment() {
           </TooltipProvider>
         </CardTitle>
         <CardDescription>
-          Describe a recent experience, a memory, or complete one of the tasks below. Please be as detailed as possible for a more accurate analysis.
+          Choose a task below. You can describe an experience, use your voice, perform a memory task, or draw a clock.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4 mb-6">
-            <MemoryGame onComplete={handleMemoryTaskComplete} />
-        </div>
-        <form ref={formRef} action={customFormAction} className="space-y-6">
-          <div className="relative">
-            <Textarea
-              ref={textareaRef}
-              name="userInput"
-              placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
-              className="min-h-[180px] text-base pr-20"
-              required
-              disabled={isRecording || isTranscribing}
-            />
-            <div className="absolute top-3 right-3 flex flex-col gap-2 z-30">
-              <Button 
-                type="button" 
-                size="icon"
-                variant={isRecording ? "destructive" : "outline"}
-                onClick={isRecording ? handleStopRecording : handleStartRecording}
-                disabled={isTranscribing}
-                aria-label={isRecording ? "Stop recording" : "Start recording"}
-              >
-                {isRecording ? <MicOff /> : <Mic />}
-              </Button>
+         <Tabs defaultValue="text" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="text">Text & Speech</TabsTrigger>
+            <TabsTrigger value="drawing">Clock Drawing Test</TabsTrigger>
+          </TabsList>
+          <TabsContent value="text" className="pt-4">
+             <div className="space-y-4 mb-6">
+                <MemoryGame onComplete={handleMemoryTaskComplete} />
             </div>
-             {(isRecording || isTranscribing) && (
-              <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm z-20">
-                {isRecording ? (
-                    <>
-                        <Waves className="h-10 w-10 text-destructive animate-pulse" />
-                        <p className="mt-2 text-sm font-medium text-destructive">Recording...</p>
-                    </>
-                ) : (
-                    <>
-                        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                        <p className="mt-2 text-sm font-medium text-primary">Transcribing audio...</p>
-                    </>
+            <form ref={formRef} action={customFormAction} className="space-y-6">
+              <div className="relative">
+                <Textarea
+                  ref={textareaRef}
+                  name="userInput"
+                  placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
+                  className="min-h-[180px] text-base pr-20"
+                  required
+                  disabled={isRecording || isTranscribing}
+                />
+                <div className="absolute top-3 right-3 flex flex-col gap-2 z-30">
+                  <Button 
+                    type="button" 
+                    size="icon"
+                    variant={isRecording ? "destructive" : "outline"}
+                    onClick={isRecording ? handleStopRecording : handleStartRecording}
+                    disabled={isTranscribing}
+                    aria-label={isRecording ? "Stop recording" : "Start recording"}
+                  >
+                    {isRecording ? <MicOff /> : <Mic />}
+                  </Button>
+                </div>
+                 {(isRecording || isTranscribing) && (
+                  <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm z-20">
+                    {isRecording ? (
+                        <>
+                            <Waves className="h-10 w-10 text-destructive animate-pulse" />
+                            <p className="mt-2 text-sm font-medium text-destructive">Recording...</p>
+                        </>
+                    ) : (
+                        <>
+                            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                            <p className="mt-2 text-sm font-medium text-primary">Transcribing audio...</p>
+                        </>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-          <SubmitButton />
-        </form>
+              <SubmitButton />
+            </form>
+          </TabsContent>
+          <TabsContent value="drawing" className="pt-4">
+            <ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} />
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
