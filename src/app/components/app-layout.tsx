@@ -64,20 +64,17 @@ function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
   );
 }
 
-function LeftSidebar({ activeView, setActiveView, isOpen, setIsOpen }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean, setIsOpen: (isOpen: boolean) => void }) {
+function LeftSidebar({ activeView, setActiveView, isOpen }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean }) {
   return (
     <TooltipProvider delayDuration={0}>
       <aside className={cn("fixed top-0 bottom-16 left-0 z-50 bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
-        <div className={cn("flex items-center h-16 px-2 justify-between")}>
+        <div className={cn("flex items-center h-16 px-4")}>
             <div className={cn("flex items-center gap-2 transition-all")}>
-                <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0 ml-2" />
+                <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0" />
                 <h1 className={cn("text-xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text transition-opacity duration-200", !isOpen && "opacity-0 w-0")}>
                   Dementia Detect AI
                 </h1>
             </div>
-            <Button variant="ghost" size="lg" onClick={() => setIsOpen(!isOpen)} className={cn("p-2 mr-2")}>
-                {isOpen ? <PanelLeft /> : <PanelRight />}
-            </Button>
         </div>
         <nav className="flex flex-col gap-2 px-2 py-4">
           {assessments.map((item) => (
@@ -102,9 +99,6 @@ function LeftSidebar({ activeView, setActiveView, isOpen, setIsOpen }: { activeV
             </Tooltip>
           ))}
         </nav>
-        <div className="absolute bottom-0 left-0 right-0 p-2 bg-background/50 border-t border-white/5">
-            {/* The button was here */}
-        </div>
       </aside>
     </TooltipProvider>
   );
@@ -174,14 +168,31 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950" />
+      
       <Header isLeftSidebarOpen={isLeftSidebarOpen} />
-      <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} setIsOpen={setIsLeftSidebarOpen} />
+      
+      <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} />
+
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)}
+        className={cn(
+            "fixed top-1/2 -translate-y-1/2 z-50 bg-background/50 hover:bg-background/80 backdrop-blur-sm rounded-full border border-white/10 transition-all duration-300",
+            isLeftSidebarOpen ? "left-[15rem]" : "left-[4rem]"
+        )}
+      >
+        {isLeftSidebarOpen ? <PanelLeft /> : <PanelRight />}
+      </Button>
+
       <main className={cn("pt-16 pb-16 pr-16 md:pr-64 h-screen overflow-auto transition-all duration-300", isLeftSidebarOpen ? "pl-64" : "pl-20")}>
          <div className="p-4 h-full flex items-center justify-center">
             <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
         </div>
       </main>
+      
       <RightSidebar />
+      
       <Footer isLeftSidebarOpen={isLeftSidebarOpen} />
     </div>
   );
