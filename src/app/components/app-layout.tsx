@@ -5,8 +5,7 @@ import React, { useState } from "react";
 import { useTheme } from "next-themes";
 import { 
   BrainCircuit, Bot, MessageSquareText, Pencil, Waves, BookOpen, Zap, 
-  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, 
-  PanelRight, Sun, Moon
+  Repeat, Ear, Sparkles, Layers, Milestone, PanelLeft, PanelRight, Sun, Moon
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
@@ -45,30 +44,6 @@ function ThemeToggle() {
     )
 }
 
-function Header({ isSidebarOpen }: { isSidebarOpen: boolean }) {
-  return (
-    <header 
-        className={cn(
-            "fixed top-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300 right-0",
-            isSidebarOpen ? "left-64" : "left-20"
-        )}
-    >
-      <div className="flex items-center justify-between h-full px-4">
-        <div className="flex items-center gap-3">
-          {/* This space can be used for breadcrumbs or page titles if needed */}
-        </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Button variant="ghost" size="icon"><Bell className="w-5 h-5" /></Button>
-          <Button variant="ghost" size="icon"><Settings className="w-5 h-5" /></Button>
-          <Button variant="ghost" size="icon"><User className="w-5 h-5" /></Button>
-        </div>
-      </div>
-      <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-    </header>
-  );
-}
-
 function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean, onToggle: () => void }) {
   return (
     <TooltipProvider delayDuration={0}>
@@ -80,6 +55,9 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
                   Dementia Detect AI
                 </h1>
             </div>
+        </div>
+        <div className="absolute top-4 right-4">
+            <ThemeToggle />
         </div>
         <nav className="flex flex-col gap-2 px-2 py-4">
           {assessments.map((item) => (
@@ -109,25 +87,6 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
   );
 }
 
-function Footer({ isSidebarOpen }: { isSidebarOpen: boolean }) {
-    return (
-        <footer 
-            className={cn(
-                "fixed bottom-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300 right-0",
-                isSidebarOpen ? "left-64" : "left-20"
-            )}
-        >
-            <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
-                <span>Dementia Detect AI v1.0</span>
-                <a href="#" className="hover:text-primary">Help</a>
-                <a href="#" className="hover:text-primary">Contact</a>
-                <a href="#" className="hover:text-primary">About</a>
-            </div>
-             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-        </footer>
-    );
-}
-
 export default function AppLayout() {
   const [activeView, setActiveView] = useState<AssessmentView>("chat");
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
@@ -146,13 +105,11 @@ export default function AppLayout() {
             <div className={cn("flex-1 flex flex-col transition-all duration-300", 
                 isLeftSidebarOpen ? "pl-64" : "pl-20"
             )}>
-                <Header isSidebarOpen={isLeftSidebarOpen}/>
-                <main className="flex-1 overflow-auto pt-16 pb-16">
+                <main className="flex-1 overflow-auto">
                     <div className="mx-auto max-w-4xl p-4 h-full flex items-center justify-center">
                         <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
                     </div>
                 </main>
-                <Footer isSidebarOpen={isLeftSidebarOpen} />
             </div>
 
             <Button
