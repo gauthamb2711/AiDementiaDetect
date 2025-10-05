@@ -49,9 +49,15 @@ function ThemeToggle() {
     )
 }
 
-function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
+function Header({isLeftSidebarOpen, isRightSidebarOpen}: {isLeftSidebarOpen: boolean, isRightSidebarOpen: boolean}) {
   return (
-    <header className={cn("fixed top-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left] duration-300", isLeftSidebarOpen ? "left-64" : "left-20")}>
+    <header 
+        className={cn("fixed top-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300")}
+        style={{
+            left: isLeftSidebarOpen ? '16rem' : '5rem',
+            right: isRightSidebarOpen ? '16rem' : '4rem',
+        }}
+    >
       <div className="flex items-center justify-between h-full px-4">
         <div className="flex items-center gap-3">
           {/* This space can be used for breadcrumbs or page titles if needed */}
@@ -62,7 +68,7 @@ function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
           <Button variant="ghost" size="icon"><User className="w-5 h-5" /></Button>
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent animate-glow-line" />
+      <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
     </header>
   );
 }
@@ -70,7 +76,7 @@ function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
 function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean, onToggle: () => void }) {
   return (
     <TooltipProvider delayDuration={0}>
-      <aside className={cn("fixed top-0 bottom-16 left-0 z-50 bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
+      <aside className={cn("fixed top-0 left-0 z-40 h-screen bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
         <div className={cn("flex items-center justify-between h-16 px-4")}>
             <div className={cn("flex items-center gap-2 transition-all")}>
                 <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0" />
@@ -107,8 +113,7 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
   );
 }
 
-function RightSidebar() {
-  const [isOpen, setIsOpen] = useState(true);
+function RightSidebar({isOpen, onToggle}: {isOpen: boolean, onToggle: () => void}) {
   const [progress, setProgress] = useState(33);
 
   React.useEffect(() => {
@@ -117,15 +122,15 @@ function RightSidebar() {
   }, []);
 
   return (
-    <aside className={`fixed top-16 bottom-16 right-0 z-40 bg-background/60 backdrop-blur-lg border-l border-white/5 transition-all duration-300 ${isOpen ? 'w-64' : 'w-16'}`}>
+    <aside className={cn("fixed top-0 right-0 z-40 h-screen bg-background/60 backdrop-blur-lg border-l border-white/5 transition-all duration-300", isOpen ? 'w-64' : 'w-16')}>
       <div className="h-full flex flex-col">
-        <div className="flex items-center justify-between p-2">
+        <div className="flex items-center justify-between h-16 p-2">
            {isOpen && <h3 className="font-semibold text-sm px-2">Info & Tools</h3>}
-           <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
+           <Button variant="ghost" size="icon" onClick={onToggle}>
             {isOpen ? <PanelRight /> : <PanelLeft />}
           </Button>
         </div>
-        <ScrollArea className={`flex-1 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
+        <ScrollArea className={cn("flex-1 transition-opacity duration-300", isOpen ? 'opacity-100' : 'opacity-0')}>
           {isOpen && (
             <div className="space-y-4 p-4">
               <Card className="bg-white/5 border-white/10">
@@ -211,16 +216,22 @@ function RightSidebar() {
   );
 }
 
-function Footer({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
+function Footer({isLeftSidebarOpen, isRightSidebarOpen}: {isLeftSidebarOpen: boolean, isRightSidebarOpen: boolean}) {
     return (
-        <footer className={cn("fixed bottom-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left] duration-300", isLeftSidebarOpen ? "left-64" : "left-20")}>
+        <footer 
+            className={cn("fixed bottom-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300")}
+            style={{
+                left: isLeftSidebarOpen ? '16rem' : '5rem',
+                right: isRightSidebarOpen ? '16rem' : '4rem',
+            }}
+        >
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
                 <span>Dementia Detect AI v1.0</span>
                 <a href="#" className="hover:text-primary">Help</a>
                 <a href="#" className="hover:text-primary">Contact</a>
                 <a href="#" className="hover:text-primary">About</a>
             </div>
-             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent animate-glow-line" />
+             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
         </footer>
     );
 }
@@ -228,6 +239,7 @@ function Footer({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
 export default function AppLayout() {
   const [activeView, setActiveView] = useState<AssessmentView>("chat");
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(true);
 
   const handleNewAnalysis = () => {
     // This function can be used to reset state if needed
@@ -237,7 +249,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950" />
       
-      <Header isLeftSidebarOpen={isLeftSidebarOpen} />
+      <Header isLeftSidebarOpen={isLeftSidebarOpen} isRightSidebarOpen={isRightSidebarOpen} />
       
       <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} onToggle={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)} />
 
@@ -253,15 +265,25 @@ export default function AppLayout() {
         {isLeftSidebarOpen ? <PanelLeft /> : <PanelRight />}
       </Button>
 
-      <main className={cn("pt-16 pb-16 pr-16 md:pr-64 h-screen overflow-auto transition-all duration-300", isLeftSidebarOpen ? "pl-64" : "pl-20")}>
+      <main 
+        className={cn("h-screen overflow-auto transition-all duration-300")}
+        style={{
+            paddingTop: '4rem', // height of header
+            paddingBottom: '4rem', // height of footer
+            paddingLeft: isLeftSidebarOpen ? '16rem' : '5rem',
+            paddingRight: isRightSidebarOpen ? '16rem' : '4rem',
+        }}
+      >
          <div className="p-4 h-full flex items-center justify-center">
             <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
         </div>
       </main>
       
-      <RightSidebar />
+      <RightSidebar isOpen={isRightSidebarOpen} onToggle={() => setIsRightSidebarOpen(!isRightSidebarOpen)} />
       
-      <Footer isLeftSidebarOpen={isLeftSidebarOpen} />
+      <Footer isLeftSidebarOpen={isLeftSidebarOpen} isRightSidebarOpen={isRightSidebarOpen} />
     </div>
   );
 }
+
+    
