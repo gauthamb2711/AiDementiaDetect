@@ -9,6 +9,7 @@ import { analyzeStoryCompletion, type AnalysisResult as StoryAnalysisResult } fr
 import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
 import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysisInput, type FocusAnalysisOutput } from "@/ai/flows/focus-pulse";
 import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput, type AnalysisResult as ReverseRecallAnalysisResult } from "@/ai/flows/reverse-recall-challenge";
+import { generateSoundPrompt, analyzeSoundRecall, type SoundPrompt, type SoundRecallInput, type AnalysisResult as SoundRecallAnalysisResult } from "@/ai/flows/imaginary-sound-recall";
 
 import { z } from "zod";
 
@@ -67,6 +68,12 @@ export type FocusPulseState = {
 export type ReverseRecallState = {
     sentence?: Sentence;
     analysis?: ReverseRecallAnalysisResult;
+    error?: string;
+}
+
+export type SoundRecallState = {
+    prompt?: SoundPrompt;
+    analysis?: SoundRecallAnalysisResult;
     error?: string;
 }
 
@@ -327,6 +334,26 @@ export async function runReverseRecallAnalysis(input: ReverseRecallInput): Promi
         return { analysis };
     } catch (error) {
         console.error("Error analyzing recall:", error);
+        return { error: "Could not analyze your answer. Please try again." };
+    }
+}
+
+export async function getNewSoundPrompt(): Promise<SoundRecallState> {
+    try {
+        const prompt = await generateSoundPrompt();
+        return { prompt };
+    } catch (error) {
+        console.error("Error generating sound prompt:", error);
+        return { error: "Could not generate a new prompt. Please try again." };
+    }
+}
+
+export async function runSoundRecallAnalysis(input: SoundRecallInput): Promise<SoundRecallState> {
+    try {
+        const analysis = await analyzeSoundRecall(input);
+        return { analysis };
+    } catch (error) {
+        console.error("Error analyzing sound recall:", error);
         return { error: "Could not analyze your answer. Please try again." };
     }
 }

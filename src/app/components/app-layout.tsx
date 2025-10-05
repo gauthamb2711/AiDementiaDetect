@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useTheme } from "next-themes";
-import { BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, Repeat } from "lucide-react";
+import { BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, Repeat, Ear } from "lucide-react";
 import {
   SidebarProvider,
   Sidebar,
@@ -19,7 +19,7 @@ import {
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
 
-type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall";
+type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound";
 
 const assessments: { id: AssessmentView; name: string; icon: React.ElementType }[] = [
   { id: "chat", name: "Mindy Chat", icon: Bot },
@@ -29,6 +29,7 @@ const assessments: { id: AssessmentView; name: string; icon: React.ElementType }
   { id: "story", name: "Story Builder", icon: BookOpen },
   { id: "focus", name: "Focus Pulse", icon: Zap },
   { id: "recall", name: "Reverse Recall", icon: Repeat },
+  { id: "sound", name: "Sound Recall", icon: Ear },
 ];
 
 function ThemeToggle() {
@@ -41,7 +42,7 @@ function ThemeToggle() {
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
             >
             <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <Moon className="absolute h-[1.2rem] w-[12rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             <span className="sr-only">Toggle theme</span>
         </Button>
     )

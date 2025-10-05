@@ -18,8 +18,9 @@ import MindyChat from "./mindy-chat";
 import StoryBuilder from "./story-builder";
 import FocusPulse from "./focus-pulse";
 import ReverseRecallChallenge from "./reverse-recall-challenge";
+import ImaginarySoundRecall from "./imaginary-sound-recall";
 
-type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "results";
+type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "results";
 
 const initialState: FormState = {
   success: false,
@@ -375,6 +376,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
             {view === "story" && <StoryBuilder onComplete={handleAnalysisComplete} />}
             {view === "focus" && <FocusPulse onComplete={handleAnalysisComplete} />}
             {view === "recall" && <ReverseRecallChallenge onComplete={handleAnalysisComplete} />}
+            {view === "sound" && <ImaginarySoundRecall onComplete={handleAnalysisComplete} />}
         </div>
     </div>
   );
