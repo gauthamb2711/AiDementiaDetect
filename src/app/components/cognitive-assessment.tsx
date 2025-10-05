@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { runCognitiveAnalysis, FormState, AnalysisResult, runSpeechToText, runClockAnalysis, runVoiceBiometricsAnalysis, VoiceBiometricsResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
 }
 
 export default function CognitiveAssessment({ view, onNewAnalysis }: { view: AssessmentView, onNewAnalysis: () => void }) {
-  const [state, formAction] = useFormState(runCognitiveAnalysis, initialState);
+  const [state, formAction] = useActionState(runCognitiveAnalysis, initialState);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [voiceResult, setVoiceResult] = useState<VoiceBiometricsResult | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
