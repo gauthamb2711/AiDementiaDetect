@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useRef, useState, useCallback } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, FileAudio } from 'lucide-react';
+import { Loader2, Mic, MicOff, Waves, FileAudio, Play, StopCircle, Send } from 'lucide-react';
 
 interface VocalAnalysisTestProps {
   onComplete: (audioDataUrl: string) => void;
@@ -12,6 +12,7 @@ interface VocalAnalysisTestProps {
 
 const VocalAnalysisTest: React.FC<VocalAnalysisTestProps> = ({ onComplete, isAnalyzing }) => {
   const [isRecording, setIsRecording] = useState(false);
+  const [recordedAudio, setRecordedAudio] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
@@ -31,13 +32,14 @@ const VocalAnalysisTest: React.FC<VocalAnalysisTestProps> = ({ onComplete, isAna
         reader.readAsDataURL(audioBlob);
         reader.onloadend = () => {
             const base64Audio = reader.result as string;
-            onComplete(base64Audio);
+            setRecordedAudio(base64Audio);
         };
         
         stream.getTracks().forEach(track => track.stop());
       };
       mediaRecorderRef.current.start();
       setIsRecording(true);
+      setRecordedAudio(null);
     } catch (error) {
       console.error("Error accessing microphone:", error);
       toast({
@@ -52,6 +54,12 @@ const VocalAnalysisTest: React.FC<VocalAnalysisTestProps> = ({ onComplete, isAna
     if (mediaRecorderRef.current) {
       mediaRecorderRef.current.stop();
       setIsRecording(false);
+    }
+  };
+
+  const handleAnalyze = () => {
+    if (recordedAudio) {
+      onComplete(recordedAudio);
     }
   };
 
@@ -73,33 +81,54 @@ const VocalAnalysisTest: React.FC<VocalAnalysisTestProps> = ({ onComplete, isAna
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />
                 <p className="mt-2 font-medium text-primary">Analyzing your voice...</p>
             </>
+        ) : recordedAudio ? (
+            <>
+                <FileAudio className="h-16 w-16 text-chart-2" />
+                <p className="mt-2 font-medium text-chart-2">Recording complete. Ready to analyze.</p>
+            </>
         ) : (
              <>
-                <FileAudio className="h-16 w-16 text-muted-foreground" />
+                <Mic className="h-16 w-16 text-muted-foreground" />
                 <p className="mt-2 font-medium text-muted-foreground">Ready to Record</p>
             </>
         )}
       </div>
 
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Button 
-            onClick={isRecording ? handleStopRecording : handleStartRecording}
-            disabled={isAnalyzing}
-            className="w-full"
+            onClick={handleStartRecording}
+            disabled={isRecording || isAnalyzing}
             size="lg"
-            variant={isRecording ? "destructive" : "default"}
         >
-            {isRecording ? (
-                <>
-                    <MicOff className="mr-2" /> Stop Recording & Analyze
-                </>
-            ) : (
-                 <>
-                    <Mic className="mr-2" /> Start Recording
-                </>
-            )}
+            <Play className="mr-2" /> Start
+        </Button>
+        <Button 
+            onClick={handleStopRecording}
+            disabled={!isRecording || isAnalyzing}
+            variant="destructive"
+            size="lg"
+        >
+            <StopCircle className="mr-2" /> Stop
         </Button>
       </div>
+      {recordedAudio && (
+        <Button
+          onClick={handleAnalyze}
+          disabled={isAnalyzing || isRecording}
+          className="w-full"
+          size="lg"
+        >
+          {isAnalyzing ? (
+            <>
+                <Loader2 className="mr-2 animate-spin" /> Analyzing...
+            </>
+          ) : (
+            <>
+              <Send className="mr-2" /> Submit for Analysis
+            </>
+          )}
+        </Button>
+      )}
        <p className="text-xs text-muted-foreground text-center">Your recording will be sent for a one-time analysis and will not be stored.</p>
     </div>
   );
