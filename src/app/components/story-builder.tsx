@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState, useFormStatus } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useState, useRef } from "react";
-import { runStoryAnalysis, type StoryAnalysisState } from "@/app/actions";
+import { runStoryAnalysis, type StoryAnalysisState, type AnalysisResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { type AnalysisResult } from "@/app/actions";
 
 const storyStarters = [
     "The old lighthouse keeper found a mysterious, sealed bottle washed up on the shore after a storm...",
