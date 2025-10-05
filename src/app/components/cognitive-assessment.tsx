@@ -21,8 +21,9 @@ import ReverseRecallChallenge from "./reverse-recall-challenge";
 import ImaginarySoundRecall from "./imaginary-sound-recall";
 import CreativeThinkingSpark from "./creative-thinking-spark";
 import RealitySwapCheck from "./reality-swap-check";
+import WordMazeChallenge from "./word-maze-challenge";
 
-type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "results";
+type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze" | "results";
 
 const initialState: FormState = {
   success: false,
@@ -381,7 +382,10 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
             {view === "sound" && <ImaginarySoundRecall onComplete={handleAnalysisComplete} />}
             {view === "spark" && <CreativeThinkingSpark onComplete={handleAnalysisComplete} />}
             {view === "reality" && <RealitySwapCheck onComplete={handleAnalysisComplete} />}
+            {view === "maze" && <WordMazeChallenge onComplete={handleAnalysisComplete} />}
         </div>
     </div>
   );
 }
+
+    

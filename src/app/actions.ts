@@ -5,13 +5,14 @@ import { analyzeClockDrawing } from "@/ai/flows/analyze-clock-drawing";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeVoiceBiometrics } from "@/ai/flows/analyze-voice-biometrics";
 import { mindyChatFlow } from "@/ai/flows/mindy-chat-flow";
-import { analyzeStoryCompletion, type AnalysisResult as StoryAnalysisResult } from "@/ai/flows/analyze-story-completion";
+import { analyzeStoryCompletion } from "@/ai/flows/analyze-story-completion";
 import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
 import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysisInput, type FocusAnalysisOutput } from "@/ai/flows/focus-pulse";
-import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput, type AnalysisResult as ReverseRecallAnalysisResult } from "@/ai/flows/reverse-recall-challenge";
-import { generateSoundPrompt, analyzeSoundRecall, type SoundPrompt, type SoundRecallInput, type AnalysisResult as SoundRecallAnalysisResult } from "@/ai/flows/imaginary-sound-recall";
-import { generateCreativePrompt, analyzeCreativeResponse, type CreativePrompt, type CreativeResponseInput, type AnalysisResult as CreativeAnalysisResult } from "@/ai/flows/creative-thinking-spark";
-import { generateRealitySwapChallenge, analyzeRealitySwapResponse, type RealitySwapChallenge, type RealitySwapResponseInput, type AnalysisResult as RealitySwapAnalysisResult } from "@/ai/flows/reality-swap-check";
+import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput } from "@/ai/flows/reverse-recall-challenge";
+import { generateSoundPrompt, analyzeSoundRecall, type SoundPrompt, type SoundRecallInput } from "@/ai/flows/imaginary-sound-recall";
+import { generateCreativePrompt, analyzeCreativeResponse, type CreativePrompt, type CreativeResponseInput } from "@/ai/flows/creative-thinking-spark";
+import { generateRealitySwapChallenge, analyzeRealitySwapResponse, type RealitySwapChallenge, type RealitySwapResponseInput } from "@/ai/flows/reality-swap-check";
+import { generateWordMaze, analyzeWordMaze, type WordMazeChallenge, type WordMazeAnalysisInput } from "@/ai/flows/word-maze-challenge";
 
 
 import { z } from "zod";
@@ -59,36 +60,42 @@ export type MindyChatFormState = {
 export type StoryAnalysisState = {
   success: boolean;
   message: string;
-  data?: StoryAnalysisResult;
+  data?: AnalysisResult;
 }
 
 export type FocusPulseState = {
     puzzle?: Puzzle;
-    analysis?: FocusAnalysisOutput;
+    analysis?: AnalysisResult;
     error?: string;
 }
 
 export type ReverseRecallState = {
     sentence?: Sentence;
-    analysis?: ReverseRecallAnalysisResult;
+    analysis?: AnalysisResult;
     error?: string;
 }
 
 export type SoundRecallState = {
     prompt?: SoundPrompt;
-    analysis?: SoundRecallAnalysisResult;
+    analysis?: AnalysisResult;
     error?: string;
 }
 
 export type CreativeSparkState = {
     prompt?: CreativePrompt;
-    analysis?: CreativeAnalysisResult;
+    analysis?: AnalysisResult;
     error?: string;
 }
 
 export type RealitySwapState = {
     challenge?: RealitySwapChallenge;
-    analysis?: RealitySwapAnalysisResult;
+    analysis?: AnalysisResult;
+    error?: string;
+}
+
+export type WordMazeState = {
+    challenge?: WordMazeChallenge;
+    analysis?: AnalysisResult;
     error?: string;
 }
 
@@ -409,6 +416,26 @@ export async function runRealitySwapAnalysis(input: RealitySwapResponseInput): P
         return { analysis };
     } catch (error) {
         console.error("Error analyzing reality swap response:", error);
+        return { error: "Could not analyze your answer. Please try again." };
+    }
+}
+
+export async function getNewWordMaze(): Promise<WordMazeState> {
+    try {
+        const challenge = await generateWordMaze();
+        return { challenge };
+    } catch (error) {
+        console.error("Error generating word maze:", error);
+        return { error: "Could not generate a new maze. Please try again." };
+    }
+}
+
+export async function runWordMazeAnalysis(input: WordMazeAnalysisInput): Promise<WordMazeState> {
+    try {
+        const analysis = await analyzeWordMaze(input);
+        return { analysis };
+    } catch (error) {
+        console.error("Error analyzing word maze:", error);
         return { error: "Could not analyze your answer. Please try again." };
     }
 }

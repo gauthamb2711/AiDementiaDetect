@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useTheme } from "next-themes";
-import { BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, Repeat, Ear, Sparkles, Layers } from "lucide-react";
+import { BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, Repeat, Ear, Sparkles, Layers, Milestone } from "lucide-react";
 import {
   SidebarProvider,
   Sidebar,
@@ -19,7 +19,7 @@ import {
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
 
-type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality";
+type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze";
 
 const assessments: { id: AssessmentView; name: string; icon: React.ElementType }[] = [
   { id: "chat", name: "Mindy Chat", icon: Bot },
@@ -32,6 +32,7 @@ const assessments: { id: AssessmentView; name: string; icon: React.ElementType }
   { id: "sound", name: "Sound Recall", icon: Ear },
   { id: "spark", name: "Creative Spark", icon: Sparkles },
   { id: "reality", name: "Reality Swap", icon: Layers },
+  { id: "maze", name: "Word Maze", icon: Milestone },
 ];
 
 function ThemeToggle() {
