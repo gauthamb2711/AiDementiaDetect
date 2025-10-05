@@ -7,9 +7,7 @@ import { Button } from "@/components/ui/button";
 import { type AnalysisResult } from "@/app/actions";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
-
+import PerformanceSummary from "./performance-summary";
 
 interface ResultsDisplayProps {
   result: AnalysisResult;
@@ -34,53 +32,6 @@ const getRiskInfo = (score: number) => {
   };
 };
 
-const PerformanceSummary = ({ performance }: { performance: AnalysisResult['performance'] }) => {
-  if (!performance) return null;
-
-  const { percentage, correct, total } = performance;
-
-  const getPerformanceColor = (score: number) => {
-    if (score < 50) return "text-destructive";
-    if (score < 80) return "text-yellow-400";
-    return "text-green-400";
-  };
-  
-  const getProgressColorClass = (score: number) => {
-    if (score < 50) return "bg-destructive";
-    if (score < 80) return "bg-yellow-400";
-    return "bg-green-400";
-  }
-
-  const colorClass = getPerformanceColor(percentage);
-
-  return (
-    <div className="space-y-4 animate-in fade-in-0 duration-500">
-      <Card className="bg-background/60 backdrop-blur-sm border-primary/20">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold text-foreground">Performance Summary</CardTitle>
-        </CardHeader>
-        <CardContent className="text-center space-y-4">
-          <div 
-            className={cn("text-6xl font-bold", colorClass)}
-            style={{ textShadow: `0 0 15px var(--fallback-p,oklch(var(--p)/.5))` }}
-          >
-            {percentage}%
-            <span className="text-4xl"> Correct</span>
-          </div>
-          <Progress 
-            value={percentage} 
-            className="h-3 [&>div]:transition-all [&>div]:duration-500" 
-            indicatorClassName={getProgressColorClass(percentage)}
-          />
-          <p className="text-sm text-muted-foreground">
-            Based on {correct} correct answer{correct === 1 ? '' : 's'} out of {total} total question{total === 1 ? '' : 's'}.
-          </p>
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
-
 export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplayProps) {
   const riskInfo = getRiskInfo(result.riskScore);
   const recommendationColorClass = result.recommendation.toLowerCase().includes('normal')
@@ -98,43 +49,9 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
-        <div className="text-center space-y-4">
-            <p className="text-sm font-medium text-muted-foreground tracking-wider">Cognitive Risk Score</p>
-            <div className="relative w-48 h-48 mx-auto">
-                 <svg className="w-full h-full" viewBox="0 0 36 36" transform="rotate(-90)">
-                    <path
-                        className="text-secondary"
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3.5"
-                    />
-                    <path
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        fill="none"
-                        stroke={riskInfo.color}
-                        strokeWidth="3.5"
-                        strokeDasharray={`${result.riskScore}, 100`}
-                        strokeLinecap="round"
-                        style={{ transition: 'stroke-dasharray 1s ease-out' }}
-                    />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-5xl font-bold" style={{ color: riskInfo.color }}>
-                        {result.riskScore}<span className="text-3xl text-muted-foreground">%</span>
-                    </span>
-                </div>
-            </div>
-             <div className={`flex items-center justify-center gap-3 p-3 rounded-lg ${riskInfo.bgColor}`}>
-              {riskInfo.icon}
-              <p className={`font-bold text-2xl ${recommendationColorClass}`}>
-                  {result.recommendation}
-              </p>
-            </div>
-        </div>
-
-        <Separator />
         
+        {result.performance && <PerformanceSummary performance={result.performance} />}
+
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground">
@@ -151,7 +68,17 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
           </p>
         </div>
         
-        {result.performance && <PerformanceSummary performance={result.performance} />}
+        <div className="text-center space-y-4">
+            <p className="text-sm font-medium text-muted-foreground tracking-wider">Cognitive Risk Score</p>
+            <div className={`flex items-center justify-center gap-3 p-3 rounded-lg ${riskInfo.bgColor}`}>
+              {riskInfo.icon}
+              <p className={`font-bold text-2xl ${recommendationColorClass}`}>
+                  {result.recommendation} (Risk: {result.riskScore}%)
+              </p>
+            </div>
+        </div>
+
+        <Separator />
 
         <div className="space-y-6">
             <h3 className="text-lg font-semibold text-foreground text-center">
@@ -215,3 +142,5 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
     </Card>
   );
 }
+
+    

@@ -66,6 +66,7 @@ export default function ReverseRecallChallenge({ onComplete }: ReverseRecallChal
 
     if (result.analysis) {
         onComplete(result.analysis);
+        handleNewSentence();
     } else {
         toast({
             variant: "destructive",
@@ -140,3 +141,5 @@ export default function ReverseRecallChallenge({ onComplete }: ReverseRecallChal
     </div>
   );
 }
+
+    

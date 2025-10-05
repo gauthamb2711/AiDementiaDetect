@@ -128,10 +128,16 @@ export async function runCognitiveAnalysis(
         return { success: false, message: "Analysis failed. The AI model did not return a result. Please try again." };
     }
 
+    const performance = {
+      correct: 100 - result.riskScore,
+      total: 100,
+      percentage: 100 - result.riskScore
+    };
+
     return {
       success: true,
       message: "Analysis successful.",
-      data: result,
+      data: { ...result, performance },
     };
   } catch (error) {
     console.error("Cognitive Analysis Error:", error);
@@ -169,11 +175,17 @@ export async function runClockAnalysis(formData: FormData): Promise<FormState> {
     if (!result) {
         return { success: false, message: "Analysis failed. The AI model did not return a result. Please try again." };
     }
+    
+    const performance = {
+        correct: 100 - result.riskScore,
+        total: 100,
+        percentage: 100 - result.riskScore,
+    };
 
     return {
       success: true,
       message: "Analysis successful.",
-      data: result,
+      data: {...result, performance },
     };
   } catch (error) {
     console.error("Clock Analysis Error:", error);
@@ -310,10 +322,16 @@ export async function runStoryAnalysis(prevState: StoryAnalysisState, formData: 
         if (!result) {
             return { success: false, message: "Analysis failed. The AI could not process the story." };
         }
+        const performance = {
+            correct: 100 - result.riskScore,
+            total: 100,
+            percentage: 100 - result.riskScore,
+        };
+
         return {
             success: true,
             message: "Story analysis successful.",
-            data: result,
+            data: { ...result, performance },
         };
     } catch (error) {
         console.error("Story Analysis Error:", error);
@@ -339,7 +357,6 @@ export async function runFocusPulseAnalysis(input: FocusAnalysisInput): Promise<
     try {
         const analysis = await analyzeFocusPuzzle(input);
         
-        // Add performance data
         const isCorrect = input.userAnswer.toLowerCase() === input.correctAnswer.toLowerCase();
         const performanceData = {
             correct: isCorrect ? 1 : 0,
@@ -368,9 +385,8 @@ export async function getNewRecallSentence(): Promise<ReverseRecallState> {
 export async function runReverseRecallAnalysis(input: ReverseRecallInput): Promise<ReverseRecallState> {
     try {
         const analysis = await analyzeReverseRecall(input);
-        // Simple check for performance, can be improved.
         const reversed = input.originalSentence.split(' ').reverse().join(' ');
-        const isCorrect = input.userAnswer.toLowerCase() === reversed.toLowerCase();
+        const isCorrect = input.userAnswer.trim().toLowerCase() === reversed.toLowerCase();
          const performanceData = {
             correct: isCorrect ? 1 : 0,
             total: 1,
@@ -397,7 +413,12 @@ export async function getNewSoundPrompt(): Promise<SoundRecallState> {
 export async function runSoundRecallAnalysis(input: SoundRecallInput): Promise<SoundRecallState> {
     try {
         const analysis = await analyzeSoundRecall(input);
-        return { analysis };
+        const performance = {
+            correct: 100 - analysis.riskScore,
+            total: 100,
+            percentage: 100 - analysis.riskScore,
+        };
+        return { analysis: {...analysis, performance} };
     } catch (error) {
         console.error("Error analyzing sound recall:", error);
         return { error: "Could not analyze your answer. Please try again." };
@@ -417,7 +438,12 @@ export async function getNewCreativePrompt(): Promise<CreativeSparkState> {
 export async function runCreativeResponseAnalysis(input: CreativeResponseInput): Promise<CreativeSparkState> {
     try {
         const analysis = await analyzeCreativeResponse(input);
-        return { analysis };
+        const performance = {
+            correct: 100 - analysis.riskScore,
+            total: 100,
+            percentage: 100 - analysis.riskScore,
+        };
+        return { analysis: {...analysis, performance} };
     } catch (error) {
         console.error("Error analyzing creative response:", error);
         return { error: "Could not analyze your answer. Please try again." };
@@ -463,7 +489,9 @@ export async function getNewWordMaze(): Promise<WordMazeState> {
 export async function runWordMazeAnalysis(input: WordMazeAnalysisInput): Promise<WordMazeState> {
     try {
         const analysis = await analyzeWordMaze(input);
-         const isCorrect = input.possibleAnswers.map(a => a.toLowerCase()).includes(input.userAnswer.toLowerCase());
+        // This is a simplified check. A more robust solution might involve the AI
+        // confirming if the user's creative answer is logically valid.
+         const isCorrect = input.possibleAnswers.map(a => a.toLowerCase()).includes(input.userAnswer.toLowerCase().trim());
          const performanceData = {
             correct: isCorrect ? 1 : 0,
             total: 1,
@@ -475,3 +503,5 @@ export async function runWordMazeAnalysis(input: WordMazeAnalysisInput): Promise
         return { error: "Could not analyze your answer. Please try again." };
     }
 }
+
+    
