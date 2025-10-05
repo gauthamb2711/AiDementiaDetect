@@ -14,3 +14,4 @@ import '@/ai/flows/focus-pulse.ts';
 import '@/ai/flows/reverse-recall-challenge.ts';
 import '@/ai/flows/imaginary-sound-recall.ts';
 import '@/ai/flows/creative-thinking-spark.ts';
+import '@/ai/flows/reality-swap-check.ts';

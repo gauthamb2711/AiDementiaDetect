@@ -11,6 +11,8 @@ import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysi
 import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput, type AnalysisResult as ReverseRecallAnalysisResult } from "@/ai/flows/reverse-recall-challenge";
 import { generateSoundPrompt, analyzeSoundRecall, type SoundPrompt, type SoundRecallInput, type AnalysisResult as SoundRecallAnalysisResult } from "@/ai/flows/imaginary-sound-recall";
 import { generateCreativePrompt, analyzeCreativeResponse, type CreativePrompt, type CreativeResponseInput, type AnalysisResult as CreativeAnalysisResult } from "@/ai/flows/creative-thinking-spark";
+import { generateRealitySwapChallenge, analyzeRealitySwapResponse, type RealitySwapChallenge, type RealitySwapResponseInput, type AnalysisResult as RealitySwapAnalysisResult } from "@/ai/flows/reality-swap-check";
+
 
 import { z } from "zod";
 
@@ -81,6 +83,12 @@ export type SoundRecallState = {
 export type CreativeSparkState = {
     prompt?: CreativePrompt;
     analysis?: CreativeAnalysisResult;
+    error?: string;
+}
+
+export type RealitySwapState = {
+    challenge?: RealitySwapChallenge;
+    analysis?: RealitySwapAnalysisResult;
     error?: string;
 }
 
@@ -381,6 +389,26 @@ export async function runCreativeResponseAnalysis(input: CreativeResponseInput):
         return { analysis };
     } catch (error) {
         console.error("Error analyzing creative response:", error);
+        return { error: "Could not analyze your answer. Please try again." };
+    }
+}
+
+export async function getNewRealitySwap(): Promise<RealitySwapState> {
+    try {
+        const challenge = await generateRealitySwapChallenge();
+        return { challenge };
+    } catch (error) {
+        console.error("Error generating reality swap challenge:", error);
+        return { error: "Could not generate a new challenge. Please try again." };
+    }
+}
+
+export async function runRealitySwapAnalysis(input: RealitySwapResponseInput): Promise<RealitySwapState> {
+    try {
+        const analysis = await analyzeRealitySwapResponse(input);
+        return { analysis };
+    } catch (error) {
+        console.error("Error analyzing reality swap response:", error);
         return { error: "Could not analyze your answer. Please try again." };
     }
 }
