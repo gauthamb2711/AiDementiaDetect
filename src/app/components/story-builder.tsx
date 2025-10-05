@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react";
 import { useEffect, useState, useRef } from "react";
 import { runStoryAnalysis, type StoryAnalysisState, type AnalysisResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -53,6 +52,10 @@ export default function StoryBuilder({ onComplete }: StoryBuilderProps) {
     const newStarter = storyStarters[Math.floor(Math.random() * storyStarters.length)];
     setStoryStarter(newStarter);
     formRef.current?.reset();
+    // Also reset the action state
+    state.success = false;
+    state.message = "";
+    state.data = undefined;
   };
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export default function StoryBuilder({ onComplete }: StoryBuilderProps) {
   
   useEffect(() => {
     if (state.success && state.data) {
-        onComplete(state.data as AnalysisResult);
+        onComplete(state.data);
         handleNewStory();
     } else if (!state.success && state.message) {
       toast({

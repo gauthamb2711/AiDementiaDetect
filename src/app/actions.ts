@@ -5,7 +5,7 @@ import { analyzeClockDrawing } from "@/ai/flows/analyze-clock-drawing";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeVoiceBiometrics } from "@/ai/flows/analyze-voice-biometrics";
 import { mindyChatFlow } from "@/ai/flows/mindy-chat-flow";
-import { analyzeStoryCompletion, type AnalyzeStoryCompletionOutput } from "@/ai/flows/analyze-story-completion";
+import { analyzeStoryCompletion, type AnalysisResult as StoryAnalysisResult } from "@/ai/flows/analyze-story-completion";
 import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
 import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysisInput, type FocusAnalysisOutput } from "@/ai/flows/focus-pulse";
 import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput, type AnalysisResult as ReverseRecallAnalysisResult } from "@/ai/flows/reverse-recall-challenge";
@@ -55,7 +55,7 @@ export type MindyChatFormState = {
 export type StoryAnalysisState = {
   success: boolean;
   message: string;
-  data?: AnalyzeStoryCompletionOutput;
+  data?: StoryAnalysisResult;
 }
 
 export type FocusPulseState = {
