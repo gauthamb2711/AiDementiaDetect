@@ -1,18 +1,21 @@
 
-
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useTheme } from "next-themes";
 import { 
-  BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, 
-  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, PanelRight
+  BrainCircuit, Bot, MessageSquareText, Pencil, Waves, BookOpen, Zap, 
+  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, 
+  PanelRight, Lightbulb, ListChecks, Notebook, Timer, Smile, Palette, Sun, Moon
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze";
 
@@ -64,11 +67,11 @@ function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
   );
 }
 
-function LeftSidebar({ activeView, setActiveView, isOpen }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean }) {
+function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean, onToggle: () => void }) {
   return (
     <TooltipProvider delayDuration={0}>
       <aside className={cn("fixed top-0 bottom-16 left-0 z-50 bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
-        <div className={cn("flex items-center h-16 px-4")}>
+        <div className={cn("flex items-center justify-between h-16 px-4")}>
             <div className={cn("flex items-center gap-2 transition-all")}>
                 <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0" />
                 <h1 className={cn("text-xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text transition-opacity duration-200", !isOpen && "opacity-0 w-0")}>
@@ -106,6 +109,12 @@ function LeftSidebar({ activeView, setActiveView, isOpen }: { activeView: Assess
 
 function RightSidebar() {
   const [isOpen, setIsOpen] = useState(true);
+  const [progress, setProgress] = useState(33);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => setProgress(66), 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <aside className={`fixed top-16 bottom-16 right-0 z-40 bg-background/60 backdrop-blur-lg border-l border-white/5 transition-all duration-300 ${isOpen ? 'w-64' : 'w-16'}`}>
@@ -116,28 +125,87 @@ function RightSidebar() {
             {isOpen ? <PanelRight /> : <PanelLeft />}
           </Button>
         </div>
-        <div className={`p-4 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
+        <ScrollArea className={`flex-1 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
           {isOpen && (
-            <div className="space-y-4">
+            <div className="space-y-4 p-4">
               <Card className="bg-white/5 border-white/10">
                 <CardHeader className="p-3">
-                  <CardTitle className="text-sm">Quick Tips</CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0 text-xs text-muted-foreground">
-                  Try to be as descriptive as possible for the best analysis.
-                </CardContent>
-              </Card>
-               <Card className="bg-white/5 border-white/10">
-                <CardHeader className="p-3">
-                  <CardTitle className="text-sm">Theme</CardTitle>
+                  <CardTitle className="text-sm flex items-center gap-2"><Timer className="w-4 h-4"/> Assessment Progress</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0">
+                  <Progress value={progress} className="h-2 w-full bg-primary/20" />
+                   <p className="text-xs text-muted-foreground mt-1 text-center">{progress}% complete</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/5 border-white/10">
+                <CardHeader className="p-3">
+                  <CardTitle className="text-sm flex items-center gap-2"><Lightbulb className="w-4 h-4"/> Quick Insights</CardTitle>
+                </CardHeader>
+                <CardContent className="p-3 pt-0 text-xs text-muted-foreground">
+                  "Staying hydrated can help improve focus. Have you had a glass of water recently?"
+                </CardContent>
+              </Card>
+
+               <Card className="bg-white/5 border-white/10">
+                <CardHeader className="p-3">
+                  <CardTitle className="text-sm flex items-center gap-2"><ListChecks className="w-4 h-4" /> Recent Activity</CardTitle>
+                </CardHeader>
+                <CardContent className="p-3 pt-0 text-xs space-y-2">
+                    <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                        <BookOpen className="w-3 h-3" />
+                        <span>Story Builder test</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                        <Pencil className="w-3 h-3" />
+                        <span>Clock Drawing test</span>
+                    </div>
+                     <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                        <Bot className="w-3 h-3" />
+                        <span>Chat with Mindy</span>
+                    </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/5 border-white/10">
+                <CardHeader className="p-3">
+                  <CardTitle className="text-sm flex items-center gap-2"><Notebook className="w-4 h-4" /> Quick Notes</CardTitle>
+                </CardHeader>
+                <CardContent className="p-3 pt-0">
+                  <Textarea placeholder="Jot down a thought..." className="text-xs h-20 bg-transparent border-white/20"/>
+                </CardContent>
+              </Card>
+
+              <div className="grid grid-cols-2 gap-4">
+                <Card className="bg-white/5 border-white/10 text-center">
+                  <CardHeader className="p-2 pb-0">
+                    <CardTitle className="text-xs flex items-center justify-center gap-2"><Smile className="w-3 h-3"/> Mood</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-2">
+                    <p className="text-xl">😊</p>
+                  </CardContent>
+                </Card>
+                 <Card className="bg-white/5 border-white/10 text-center">
+                  <CardHeader className="p-2 pb-0">
+                    <CardTitle className="text-xs flex items-center justify-center gap-2"><Timer className="w-3 h-3"/> Focus</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-2">
+                     <p className="text-lg font-bold">45m</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+               <Card className="bg-white/5 border-white/10">
+                <CardHeader className="p-3">
+                  <CardTitle className="text-sm flex items-center gap-2"><Palette className="w-4 h-4"/> Theme</CardTitle>
+                </CardHeader>
+                <CardContent className="p-3 pt-0 flex justify-center">
                   <ThemeToggle />
                 </CardContent>
               </Card>
             </div>
           )}
-        </div>
+        </ScrollArea>
       </div>
     </aside>
   );
@@ -171,7 +239,7 @@ export default function AppLayout() {
       
       <Header isLeftSidebarOpen={isLeftSidebarOpen} />
       
-      <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} />
+      <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} onToggle={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)} />
 
       <Button
         variant="ghost"
