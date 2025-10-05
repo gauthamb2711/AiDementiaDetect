@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { 
   BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, 
-  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, PanelRight, ChevronLeft, ChevronRight
+  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, PanelRight
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
@@ -68,13 +68,16 @@ function LeftSidebar({ activeView, setActiveView, isOpen, setIsOpen }: { activeV
   return (
     <TooltipProvider delayDuration={0}>
       <aside className={cn("fixed top-0 bottom-16 left-0 z-50 bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
-        <div className="flex items-center justify-between h-16 px-4">
-          <div className={cn("flex items-center gap-3", !isOpen && "justify-center w-full")}>
-              <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0" />
-              <h1 className={cn("text-xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text transition-opacity duration-200", !isOpen && "opacity-0 w-0")}>
-                Dementia Detect AI
-              </h1>
-          </div>
+        <div className="flex items-center justify-between h-16 px-2">
+            <div className={cn("flex items-center gap-2 transition-all", !isOpen && "w-full justify-center")}>
+                <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0 ml-2" />
+                <h1 className={cn("text-xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text transition-opacity duration-200", !isOpen && "opacity-0 w-0")}>
+                  Dementia Detect AI
+                </h1>
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)} className="mr-2">
+                {isOpen ? <PanelLeft /> : <PanelRight />}
+            </Button>
         </div>
         <nav className="flex flex-col gap-2 px-2 py-4">
           {assessments.map((item) => (
@@ -100,9 +103,7 @@ function LeftSidebar({ activeView, setActiveView, isOpen, setIsOpen }: { activeV
           ))}
         </nav>
         <div className="absolute bottom-0 left-0 right-0 p-2 bg-background/50 border-t border-white/5">
-             <Button variant="ghost" size="icon" className="w-full h-10" onClick={() => setIsOpen(!isOpen)}>
-                {isOpen ? <ChevronLeft /> : <ChevronRight />}
-            </Button>
+            {/* The button was here */}
         </div>
       </aside>
     </TooltipProvider>
