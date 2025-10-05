@@ -8,14 +8,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Bot, Loader2, SendHorizontal, User, Sparkles } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { type MindyChatHistory } from "@/ai/schemas";
 
 function ChatSubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="icon" disabled={pending} aria-label="Send message" className="rounded-full w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 text-white hover:from-purple-600 hover:to-blue-600 transition-all duration-300 transform hover:scale-110">
+    <Button type="submit" size="icon" disabled={pending} aria-label="Send message" className="rounded-full w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 text-white hover:from-blue-600 hover:to-cyan-500 transition-all duration-300 transform hover:scale-110 shadow-lg shadow-blue-500/30">
       {pending ? <Loader2 className="animate-spin" /> : <SendHorizontal />}
     </Button>
   );
@@ -28,7 +27,6 @@ export default function MindyChat() {
   const [observation, setObservation] = useState<string | null>(null);
   const [avatarGlow, setAvatarGlow] = useState('blue');
 
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -79,15 +77,15 @@ export default function MindyChat() {
   
   const getGlowColor = () => {
       switch(avatarGlow) {
-          case 'purple': return 'shadow-[0_0_20px_hsl(var(--primary))] animate-pulse-glow';
-          case 'pink': return 'shadow-[0_0_20px_#ec4899]';
-          default: return 'shadow-[0_0_20px_#3b82f6]';
+          case 'purple': return 'shadow-[0_0_20px_theme(colors.purple.500)] animate-pulse';
+          case 'pink': return 'shadow-[0_0_20px_theme(colors.pink.500)]';
+          default: return 'shadow-[0_0_20px_theme(colors.blue.500)]';
       }
   }
 
   return (
-    <div className="flex flex-col h-full max-h-[calc(100vh-4rem)] space-y-4">
-       <Card className="flex-1 flex flex-col p-0 bg-white/5 backdrop-blur-lg border-white/10 shadow-lg rounded-xl">
+    <div className="w-full max-w-2xl mx-auto h-full flex flex-col">
+       <Card className="flex-1 flex flex-col p-0 bg-white/5 backdrop-blur-lg border border-white/10 shadow-xl rounded-2xl">
         <CardContent className="flex-1 flex flex-col p-4">
             <div className="flex items-center gap-4 p-4 border-b border-white/10">
                 <div className={`w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center transition-all duration-500 ${getGlowColor()}`}>
@@ -98,15 +96,15 @@ export default function MindyChat() {
                     {isLoading && <p className="text-xs text-primary/80 animate-pulse">Mindy is thinking...</p>}
                 </div>
             </div>
-          <ScrollArea ref={viewportRef} className="flex-1 pr-4 my-4">
+          <ScrollArea viewportRef={viewportRef} className="flex-1 pr-4 my-4">
               {history.map((message, index) => (
-                <div key={index} className={`flex items-start gap-3 my-4 animate-in fade-in duration-500 ${message.role === "user" ? "justify-end" : ""}`}>
+                <div key={index} className={`flex items-start gap-3 my-4 animate-in fade-in-0 duration-500 ${message.role === "user" ? "justify-end" : ""}`}>
                   {message.role === "model" && (
-                    <Avatar className="w-8 h-8 border-2 border-primary/50">
-                      <AvatarFallback className="bg-primary/20"><Bot size={18}/></AvatarFallback>
+                    <Avatar className="w-8 h-8 border-2 border-purple-500/50">
+                      <AvatarFallback className="bg-purple-500/20"><Bot size={18}/></AvatarFallback>
                     </Avatar>
                   )}
-                  <div className={`p-3 rounded-2xl max-w-sm shadow-md ${message.role === "user" ? "bg-gradient-to-br from-blue-500 to-cyan-400 text-white rounded-br-none" : "bg-gradient-to-br from-purple-600 to-fuchsia-500 text-white rounded-bl-none"}`}>
+                  <div className={`p-3 rounded-2xl max-w-sm shadow-md text-white ${message.role === "user" ? "bg-gradient-to-br from-blue-500 to-cyan-400 rounded-br-none" : "bg-gradient-to-br from-purple-600 to-fuchsia-500 rounded-bl-none"}`}>
                     <p className="text-sm">{message.content}</p>
                   </div>
                    {message.role === "user" && (
@@ -118,13 +116,13 @@ export default function MindyChat() {
               ))}
               {isLoading && (
                 <div className="flex items-start gap-3 my-4">
-                  <Avatar className="w-8 h-8 border-2 border-primary/50">
-                      <AvatarFallback className="bg-primary/20"><Bot size={18}/></AvatarFallback>
+                  <Avatar className="w-8 h-8 border-2 border-purple-500/50">
+                      <AvatarFallback className="bg-purple-500/20"><Bot size={18}/></AvatarFallback>
                   </Avatar>
-                  <div className="p-3 rounded-lg bg-secondary/50 flex items-center space-x-1">
-                    <span className="w-2 h-2 bg-primary/80 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                    <span className="w-2 h-2 bg-primary/80 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                    <span className="w-2 h-2 bg-primary/80 rounded-full animate-bounce"></span>
+                  <div className="p-3 rounded-lg bg-black/20 flex items-center space-x-1.5">
+                    <span className="w-2 h-2 bg-fuchsia-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                    <span className="w-2 h-2 bg-fuchsia-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                    <span className="w-2 h-2 bg-fuchsia-400 rounded-full animate-bounce"></span>
                   </div>
                 </div>
               )}
@@ -139,7 +137,7 @@ export default function MindyChat() {
                 </Card>
             )}
 
-            <form onSubmit={handleSubmit} className="flex items-center gap-2 mt-4 p-2 bg-black/10 border-t border-white/10 rounded-b-xl">
+            <form onSubmit={handleSubmit} className="flex items-center gap-2 mt-4 p-2 bg-black/20 border-t border-white/10 rounded-b-xl">
                 <Textarea
                 value={userInput}
                 onChange={(e) => setUserInput(e.target.value)}
