@@ -89,11 +89,13 @@ export async function runCognitiveAnalysis(
 
 const clockAnalysisSchema = z.object({
   drawing: z.string(),
+  timeToDraw: z.string(),
 });
 
 export async function runClockAnalysis(formData: FormData): Promise<FormState> {
   const validatedFields = clockAnalysisSchema.safeParse({
     drawing: formData.get("drawing"),
+    timeToDraw: formData.get("timeToDraw"),
   });
 
   if (!validatedFields.success) {
@@ -106,6 +108,7 @@ export async function runClockAnalysis(formData: FormData): Promise<FormState> {
   try {
     const result = await analyzeClockDrawing({
       clockDrawing: validatedFields.data.drawing,
+      timeToDraw: validatedFields.data.timeToDraw,
     });
     
     if (!result) {

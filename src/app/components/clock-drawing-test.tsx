@@ -5,8 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Eraser } from 'lucide-react';
 
+const clockTimes = [
+    "10 past 11",
+    "3 o'clock",
+    "quarter to 3",
+    "half past 1",
+    "quarter past 8",
+    "twenty-five to 5",
+];
+
 interface ClockDrawingTestProps {
-  onComplete: (imageDataUrl: string) => void;
+  onComplete: (imageDataUrl: string, timeToDraw: string) => void;
   isAnalyzing: boolean;
 }
 
@@ -15,6 +24,7 @@ const ClockDrawingTest: React.FC<ClockDrawingTestProps> = ({ onComplete, isAnaly
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
   const [lastPos, setLastPos] = useState<{x: number, y:number} | null>(null);
+  const [timeToDraw, setTimeToDraw] = useState("");
 
   const getCanvasContext = () => {
     const canvas = canvasRef.current;
@@ -30,6 +40,12 @@ const ClockDrawingTest: React.FC<ClockDrawingTestProps> = ({ onComplete, isAnaly
       setHasDrawn(false);
     }
   };
+
+  useEffect(() => {
+    // Select a random time when the component mounts
+    const randomTime = clockTimes[Math.floor(Math.random() * clockTimes.length)];
+    setTimeToDraw(randomTime);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -102,7 +118,7 @@ const ClockDrawingTest: React.FC<ClockDrawingTestProps> = ({ onComplete, isAnaly
   const handleSubmit = () => {
     if (canvasRef.current) {
       const imageDataUrl = canvasRef.current.toDataURL('image/png');
-      onComplete(imageDataUrl);
+      onComplete(imageDataUrl, timeToDraw);
     }
   };
 
@@ -110,7 +126,7 @@ const ClockDrawingTest: React.FC<ClockDrawingTestProps> = ({ onComplete, isAnaly
     <div className="space-y-4">
       <div className="p-4 border rounded-lg bg-secondary/30 text-center">
         <h4 className="font-semibold text-lg">Clock Drawing Task</h4>
-        <p className="text-muted-foreground">Please draw a clock showing the time **10 past 11**. Include all the numbers.</p>
+        <p className="text-muted-foreground">Please draw a clock showing the time **{timeToDraw}**. Include all the numbers.</p>
       </div>
 
       <div className="relative w-full aspect-square touch-none bg-card border-2 border-dashed rounded-lg overflow-hidden">

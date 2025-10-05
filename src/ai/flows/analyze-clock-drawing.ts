@@ -15,6 +15,7 @@ const AnalyzeClockDrawingInputSchema = z.object({
   clockDrawing: z.string().describe(
     "A user's drawing of a clock, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
   ),
+  timeToDraw: z.string().describe("The time the user was asked to draw on the clock (e.g., '10 past 11')."),
 });
 export type AnalyzeClockDrawingInput = z.infer<typeof AnalyzeClockDrawingInputSchema>;
 
@@ -41,7 +42,7 @@ const analyzeClockDrawingPrompt = ai.definePrompt({
   output: { schema: AnalyzeClockDrawingOutputSchema },
   prompt: `You are an expert neuropsychologist specializing in the interpretation of the Clock Drawing Test for cognitive screening.
 
-The user was asked to "draw a clock showing the time 10 past 11, including all the numbers."
+The user was asked to "draw a clock showing the time '{{{timeToDraw}}}', including all the numbers."
 
 Analyze the following clock drawing:
 {{media url=clockDrawing}}
@@ -50,7 +51,7 @@ Evaluate the drawing based on these criteria:
 1.  **Clock Contour:** Is it a reasonable circle? (Score 1 point if yes)
 2.  **Numbers:** Are all 12 numbers present? Are they in the correct order and placed in approximately the correct locations (e.g., 12, 3, 6, 9 in correct quadrants)? (Score 1 point for all numbers, 1 point for correct placement)
 3.  **Hands:** Are there two distinct hands (hour and minute)? Do they join at the center? (Score 1 point if yes)
-4.  **Time Setting:** Is the time set to 10 past 11 (minute hand on the 2, hour hand pointing just past the 11)? This is the most important factor. (Score 1 point if correct)
+4.  **Time Setting:** Is the time set to '{{{timeToDraw}}}'? This is the most important factor. (Score 1 point if correct)
 
 Based on the scoring (0-5), generate a risk score and analysis:
 - **5 points (Low Risk / 0-20 score):** Excellent performance. Correct contour, numbers, hands, and time.

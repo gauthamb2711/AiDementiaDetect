@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio, Play, StopCircle } from "lucide-react";
+import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio, Play, StopCircle, Send } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -46,10 +46,10 @@ function SubmitButton() {
 }
 
 const wordLists = [
-    ["Forest", "Camera", "Yellow", "Violin", "Moon", "Bottle", "Bridge", "Ticket", "Sunshine"],
-    ["Ocean", "Bicycle", "Purple", "Guitar", "Star", "Blanket", "Mountain", "Diamond", "Echo"],
-    ["Desert", "Telescope", "Orange", "Flute", "Cloud", "Pillow", "Valley", "River", "Magic"],
-    ["Jungle", "Microphone", "Indigo", "Drums", "Rain", "Candle", "Island", "Castle", "Whisper"]
+    ["Forest", "Camera", "Yellow", "Violin", "Moon", "Bottle", "Bridge", "Ticket", "Sunshine", "Velvet", "Key", "River"],
+    ["Ocean", "Bicycle", "Purple", "Guitar", "Star", "Blanket", "Mountain", "Diamond", "Echo", "Whisper", "Cloud", "Pillow"],
+    ["Desert", "Telescope", "Orange", "Flute", "Cloud", "Pillow", "Valley", "River", "Magic", "Candle", "Island", "Castle"],
+    ["Jungle", "Microphone", "Indigo", "Drums", "Rain", "Candle", "Island", "Castle", "Whisper", "Breeze", "Shadow", "Secret"]
 ];
 
 function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
@@ -143,12 +143,13 @@ export default function CognitiveAssessment() {
       formAction(formData);
   }
 
-  const handleClockAnalysis = async (imageDataUrl: string) => {
+  const handleClockAnalysis = async (imageDataUrl: string, timeToDraw: string) => {
     setIsAnalyzingClock(true);
     setResult(null);
     setVoiceResult(null);
     const formData = new FormData();
     formData.append('drawing', imageDataUrl);
+    formData.append('timeToDraw', timeToDraw);
     const clockResult = await runClockAnalysis(formData);
     
     if (clockResult.success && clockResult.data) {
@@ -363,16 +364,18 @@ export default function CognitiveAssessment() {
                     type="button" 
                     onClick={handleStartRecording}
                     disabled={isRecording || isTranscribing}
+                    size="lg"
                   >
-                    <Mic className="mr-2 h-4 w-4" /> Start Recording
+                    <Mic className="mr-2" /> Start Recording
                   </Button>
                   <Button 
                     type="button" 
                     variant="destructive"
                     onClick={handleStopRecording}
                     disabled={!isRecording || isTranscribing}
+                    size="lg"
                   >
-                    <MicOff className="mr-2 h-4 w-4" /> Stop Recording
+                    <MicOff className="mr-2" /> Stop Recording
                   </Button>
               </div>
               { isRecording && (
@@ -395,7 +398,3 @@ export default function CognitiveAssessment() {
     </Card>
   );
 }
-
-    
-
-    
