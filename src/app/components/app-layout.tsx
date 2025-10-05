@@ -48,7 +48,7 @@ function ThemeToggle() {
 
 function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
   return (
-    <header className={cn("fixed top-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left]", isLeftSidebarOpen ? "left-64" : "left-20")}>
+    <header className={cn("fixed top-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left] duration-300", isLeftSidebarOpen ? "left-64" : "left-20")}>
       <div className="flex items-center justify-between h-full px-4">
         <div className="flex items-center gap-3">
           {/* This space can be used for breadcrumbs or page titles if needed */}
@@ -151,7 +151,7 @@ function RightSidebar() {
 
 function Footer({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
     return (
-        <footer className={cn("fixed bottom-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left]", isLeftSidebarOpen ? "left-64" : "left-20")}>
+        <footer className={cn("fixed bottom-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left] duration-300", isLeftSidebarOpen ? "left-64" : "left-20")}>
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
                 <span>Dementia Detect AI v1.0</span>
                 <a href="#" className="hover:text-primary">Help</a>
