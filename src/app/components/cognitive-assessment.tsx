@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
@@ -44,11 +45,17 @@ function SubmitButton() {
   );
 }
 
-const memoryWords = ["River", "Truck", "Green", "Piano", "Sun"];
+const wordLists = [
+    ["Forest", "Camera", "Yellow", "Violin", "Moon", "Bottle", "Bridge"],
+    ["Ocean", "Bicycle", "Purple", "Guitar", "Star", "Blanket", "Mountain"],
+    ["Desert", "Telescope", "Orange", "Flute", "Cloud", "Pillow", "Valley"],
+    ["Jungle", "Microphone", "Indigo", "Drums", "Rain", "Candle", "Island"]
+];
 
 function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   const [gameState, setGameState] = useState<"idle" | "memorizing" | "recalling" | "finished">("idle");
-  const [countdown, setCountdown] = useState(15);
+  const [countdown, setCountdown] = useState(20);
+  const [currentWords, setCurrentWords] = useState<string[]>([]);
   const timerRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
@@ -61,20 +68,23 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   }, [gameState, countdown]);
 
   const startMemorizing = () => {
+    const randomIndex = Math.floor(Math.random() * wordLists.length);
+    const selectedWords = wordLists[randomIndex];
+    setCurrentWords(selectedWords);
     setGameState("memorizing");
-    setCountdown(15);
+    setCountdown(20);
   };
   
   const handleRecall = () => {
     setGameState("finished");
-    onComplete(`The user was asked to remember the words: ${memoryWords.join(', ')}. `);
+    onComplete(`The user was asked to remember the words: ${currentWords.join(', ')}. `);
   };
 
 
   if (gameState === "idle") {
     return (
         <Button variant="outline" onClick={startMemorizing} className="w-full">
-            Start a 15-second Memory Task
+            Start a 20-second Memory Task
         </Button>
     );
   }
@@ -83,9 +93,9 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
     return (
       <div className="p-4 border rounded-lg bg-secondary/50 text-center space-y-3 animate-in fade-in-0">
         <h4 className="font-semibold">Memorize these words:</h4>
-        <div className="flex justify-center gap-4 flex-wrap">
-          {memoryWords.map((word) => (
-            <Badge key={word} variant="secondary" className="text-lg px-4 py-1">{word}</Badge>
+        <div className="flex justify-center gap-2 flex-wrap">
+          {currentWords.map((word) => (
+            <Badge key={word} variant="secondary" className="text-base px-3 py-1">{word}</Badge>
           ))}
         </div>
         <p className="text-sm text-primary font-semibold">Time remaining: {countdown}s</p>
@@ -380,3 +390,5 @@ export default function CognitiveAssessment() {
     </Card>
   );
 }
+
+    
