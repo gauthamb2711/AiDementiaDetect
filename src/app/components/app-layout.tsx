@@ -75,7 +75,7 @@ function LeftSidebar({ activeView, setActiveView, isOpen, setIsOpen }: { activeV
                   Dementia Detect AI
                 </h1>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)} className="mr-2">
+            <Button variant="ghost" size="lg" onClick={() => setIsOpen(!isOpen)} className="p-2 mr-2">
                 {isOpen ? <PanelLeft /> : <PanelRight />}
             </Button>
         </div>
