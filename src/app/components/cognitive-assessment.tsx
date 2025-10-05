@@ -9,21 +9,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio, Play, StopCircle, Send, BookOpen } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Loader2, Mic, MicOff, Waves } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ClockDrawingTest from "./clock-drawing-test";
 import VocalAnalysisTest from "./vocal-analysis-test";
 import MindyChat from "./mindy-chat";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StoryBuilder from "./story-builder";
 import FocusPulse from "./focus-pulse";
 
+type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "results";
 
 const initialState: FormState = {
   success: false,
@@ -118,7 +112,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   return null;
 }
 
-export default function CognitiveAssessment() {
+export default function CognitiveAssessment({ view, onNewAnalysis }: { view: AssessmentView, onNewAnalysis: () => void }) {
   const [state, formAction] = useFormState(runCognitiveAnalysis, initialState);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [voiceResult, setVoiceResult] = useState<VoiceBiometricsResult | null>(null);
@@ -264,20 +258,21 @@ export default function CognitiveAssessment() {
     }
   }, [state, toast]);
   
-  const handleNewAnalysis = () => {
+  const handleNew = () => {
     setResult(null);
     setVoiceResult(null);
-  };
+    onNewAnalysis();
+  }
 
   if (result) {
-    return <ResultsDisplay result={result} onNewAnalysis={handleNewAnalysis} />;
+    return <ResultsDisplay result={result} onNewAnalysis={handleNew} />;
   }
   
   if (voiceResult) {
       return (
-          <Card className="w-full max-w-2xl shadow-xl rounded-xl animate-in fade-in-0 zoom-in-95">
+          <Card className="w-full h-full rounded-none border-0 sm:border sm:rounded-lg">
               <CardHeader>
-                  <CardTitle className="font-headline text-2xl">Vocal Biomarker Report</CardTitle>
+                  <CardTitle className="text-2xl">Vocal Biomarker Report</CardTitle>
                   <CardDescription>
                       This report shows an analysis of vocal characteristics which can be indicators of cognitive health.
                   </CardDescription>
@@ -299,7 +294,7 @@ export default function CognitiveAssessment() {
                       <h3 className="font-semibold text-lg">Vocal Health Summary</h3>
                       <p className="text-foreground/80 p-4 bg-primary/10 rounded-lg border border-primary/20">{voiceResult.vocalHealthSummary}</p>
                   </div>
-                  <Button onClick={handleNewAnalysis} className="w-full" variant="outline">
+                  <Button onClick={handleNew} className="w-full" variant="outline">
                       Start New Analysis
                   </Button>
               </CardContent>
@@ -308,103 +303,71 @@ export default function CognitiveAssessment() {
   }
 
   return (
-    <Card className="w-full max-w-2xl shadow-xl rounded-xl">
-      <CardHeader>
-        <CardTitle className="font-headline text-2xl flex items-center justify-between">
-          <span>Cognitive Assessment</span>
-           <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7">
-                  <HelpCircle className="h-5 w-5 text-muted-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" align="end" className="max-w-xs">
-                <p>This tool helps with an initial cognitive screening. You can type, speak, or complete a memory task. The AI will analyze your input for cognitive markers.</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </CardTitle>
-        <CardDescription>
-          Choose a task below. You can describe an experience, use your voice, perform a memory task, or draw a clock.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-         <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="chat">Chat with Mindy</TabsTrigger>
-            <TabsTrigger value="text">Text & Speech</TabsTrigger>
-            <TabsTrigger value="drawing">Clock Drawing</TabsTrigger>
-            <TabsTrigger value="voice">Vocal Analysis</TabsTrigger>
-            <TabsTrigger value="story">Story Builder</TabsTrigger>
-            <TabsTrigger value="focus">Focus Pulse</TabsTrigger>
-          </TabsList>
-          <TabsContent value="chat" className="pt-4">
-            <MindyChat />
-          </TabsContent>
-          <TabsContent value="text" className="pt-4">
-             <div className="space-y-4 mb-6">
-                <MemoryGame onComplete={handleMemoryTaskComplete} />
-            </div>
-            <form ref={formRef} action={customFormAction} className="space-y-6">
-              <div className="relative">
-                <Textarea
-                  ref={textareaRef}
-                  name="userInput"
-                  placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
-                  className="min-h-[180px] text-base"
-                  required
-                  disabled={isRecording || isTranscribing}
-                />
-                 {(isTranscribing) && (
-                  <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm z-20">
-                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                    <p className="mt-2 text-sm font-medium text-primary">Transcribing audio...</p>
-                  </div>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                  <Button 
-                    type="button" 
-                    onClick={handleStartRecording}
-                    disabled={isRecording || isTranscribing}
-                    size="lg"
-                  >
-                    <Mic className="mr-2" /> Start Recording
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="destructive"
-                    onClick={handleStopRecording}
-                    disabled={!isRecording || isTranscribing}
-                    size="lg"
-                  >
-                    <MicOff className="mr-2" /> Stop Recording
-                  </Button>
-              </div>
-              { isRecording && (
-                <div className="flex items-center justify-center gap-2 text-destructive font-medium animate-pulse">
-                    <Waves className="h-5 w-5" />
-                    <p>Recording in progress...</p>
-                </div>
-              )}
-              <SubmitButton />
-            </form>
-          </TabsContent>
-          <TabsContent value="drawing" className="pt-4">
-            <ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} />
-          </TabsContent>
-           <TabsContent value="voice" className="pt-4">
-            <VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} />
-          </TabsContent>
-          <TabsContent value="story" className="pt-4">
-              <StoryBuilder />
-          </TabsContent>
-          <TabsContent value="focus" className="pt-4">
-              <FocusPulse />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+    <div className="w-full h-full flex items-center justify-center">
+        <div className="max-w-2xl w-full">
+            {view === "chat" && <MindyChat />}
+            {view === "text" && (
+                <Card className="w-full rounded-none border-0 sm:border sm:rounded-lg">
+                    <CardHeader>
+                        <CardTitle className="text-2xl">Text & Speech Assessment</CardTitle>
+                        <CardDescription>Describe an experience, use your voice, or complete a memory task. The AI will analyze your input for cognitive markers.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-4 mb-6">
+                            <MemoryGame onComplete={handleMemoryTaskComplete} />
+                        </div>
+                        <form ref={formRef} action={customFormAction} className="space-y-6">
+                        <div className="relative">
+                            <Textarea
+                            ref={textareaRef}
+                            name="userInput"
+                            placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
+                            className="min-h-[180px] text-base"
+                            required
+                            disabled={isRecording || isTranscribing}
+                            />
+                            {(isTranscribing) && (
+                            <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm z-20">
+                                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                                <p className="mt-2 text-sm font-medium text-primary">Transcribing audio...</p>
+                            </div>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            <Button 
+                                type="button" 
+                                onClick={handleStartRecording}
+                                disabled={isRecording || isTranscribing}
+                                size="lg"
+                            >
+                                <Mic className="mr-2" /> Start Recording
+                            </Button>
+                            <Button 
+                                type="button" 
+                                variant="destructive"
+                                onClick={handleStopRecording}
+                                disabled={!isRecording || isTranscribing}
+                                size="lg"
+                            >
+                                <MicOff className="mr-2" /> Stop Recording
+                            </Button>
+                        </div>
+                        { isRecording && (
+                            <div className="flex items-center justify-center gap-2 text-destructive font-medium animate-pulse">
+                                <Waves className="h-5 w-5" />
+                                <p>Recording in progress...</p>
+                            </div>
+                        )}
+                        <SubmitButton />
+                        </form>
+                    </CardContent>
+                </Card>
+            )}
+            {view === "drawing" && <ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} />}
+            {view === "voice" && <VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} />}
+            {view === "story" && <StoryBuilder />}
+            {view === "focus" && <FocusPulse />}
+        </div>
+    </div>
   );
 }
