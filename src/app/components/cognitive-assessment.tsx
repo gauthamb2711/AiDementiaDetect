@@ -22,6 +22,7 @@ import VocalAnalysisTest from "./vocal-analysis-test";
 import MindyChat from "./mindy-chat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StoryBuilder from "./story-builder";
+import FocusPulse from "./focus-pulse";
 
 
 const initialState: FormState = {
@@ -330,12 +331,13 @@ export default function CognitiveAssessment() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="chat">Chat with Mindy</TabsTrigger>
             <TabsTrigger value="text">Text & Speech</TabsTrigger>
             <TabsTrigger value="drawing">Clock Drawing</TabsTrigger>
             <TabsTrigger value="voice">Vocal Analysis</TabsTrigger>
             <TabsTrigger value="story">Story Builder</TabsTrigger>
+            <TabsTrigger value="focus">Focus Pulse</TabsTrigger>
           </TabsList>
           <TabsContent value="chat" className="pt-4">
             <MindyChat />
@@ -397,6 +399,9 @@ export default function CognitiveAssessment() {
           </TabsContent>
           <TabsContent value="story" className="pt-4">
               <StoryBuilder />
+          </TabsContent>
+          <TabsContent value="focus" className="pt-4">
+              <FocusPulse />
           </TabsContent>
         </Tabs>
       </CardContent>

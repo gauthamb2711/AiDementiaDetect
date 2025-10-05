@@ -7,6 +7,7 @@ import { analyzeVoiceBiometrics } from "@/ai/flows/analyze-voice-biometrics";
 import { mindyChatFlow } from "@/ai/flows/mindy-chat-flow";
 import { analyzeStoryCompletion, type AnalyzeStoryCompletionOutput } from "@/ai/flows/analyze-story-completion";
 import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
+import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysisInput, type FocusAnalysisOutput } from "@/ai/flows/focus-pulse";
 
 import { z } from "zod";
 
@@ -54,6 +55,12 @@ export type StoryAnalysisState = {
   success: boolean;
   message: string;
   data?: AnalyzeStoryCompletionOutput;
+}
+
+export type FocusPulseState = {
+    puzzle?: Puzzle;
+    analysis?: FocusAnalysisOutput;
+    error?: string;
 }
 
 export async function runCognitiveAnalysis(
@@ -273,5 +280,26 @@ export async function runStoryAnalysis(prevState: StoryAnalysisState, formData: 
             success: false,
             message: "An unexpected error occurred during story analysis.",
         };
+    }
+}
+
+
+export async function getNewPuzzle(): Promise<FocusPulseState> {
+    try {
+        const puzzle = await generateFocusPuzzle();
+        return { puzzle };
+    } catch (error) {
+        console.error("Error generating puzzle:", error);
+        return { error: "Could not generate a new puzzle. Please try again." };
+    }
+}
+
+export async function runFocusPulseAnalysis(input: FocusAnalysisInput): Promise<FocusPulseState> {
+    try {
+        const analysis = await analyzeFocusPuzzle(input);
+        return { analysis };
+    } catch (error) {
+        console.error("Error analyzing puzzle:", error);
+        return { error: "Could not analyze your answer. Please try again." };
     }
 }
