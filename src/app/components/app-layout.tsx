@@ -2,7 +2,8 @@
 "use client";
 
 import { useState } from "react";
-import { BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Github, Sun, Moon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon } from "lucide-react";
 import {
   SidebarProvider,
   Sidebar,
@@ -28,6 +29,22 @@ const assessments: { id: AssessmentView; name: string; icon: React.ElementType }
   { id: "story", name: "Story Builder", icon: BookOpen },
   { id: "focus", name: "Focus Pulse", icon: Zap },
 ];
+
+function ThemeToggle() {
+    const { setTheme, theme } = useTheme()
+   
+    return (
+        <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            >
+            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+        </Button>
+    )
+}
 
 export default function AppLayout() {
   const [activeView, setActiveView] = useState<AssessmentView>("chat");
@@ -62,9 +79,12 @@ export default function AppLayout() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-            <p className="text-xs text-muted-foreground p-2">
-                <strong>Disclaimer:</strong> This is not a medical tool. Consult a healthcare professional for diagnosis.
-            </p>
+            <div className="flex items-center justify-between p-2">
+                <p className="text-xs text-muted-foreground">
+                    <strong>Disclaimer:</strong> Not a medical tool.
+                </p>
+                <ThemeToggle />
+            </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
