@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Activity, BrainCircuit, MessageCircle, RefreshCw, ThumbsDown, ThumbsUp, AlertCircle, CheckCircle2, ShieldAlert, Lightbulb } from "lucide-react";
@@ -41,14 +42,14 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
   return (
     <Card className="w-full max-w-2xl shadow-xl rounded-xl animate-in fade-in-0 zoom-in-95">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Analysis Results</CardTitle>
+        <CardTitle className="font-headline text-2xl">Assessment Report</CardTitle>
         <CardDescription>
-            Here is the summary of the cognitive assessment based on your input.
+            A summary of the cognitive assessment based on your input.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
         <div className="text-center space-y-4">
-            <p className="text-sm font-medium text-muted-foreground tracking-wider">DEMENTIA RISK SCORE</p>
+            <p className="text-sm font-medium text-muted-foreground tracking-wider">Cognitive Risk Score</p>
             <div className="relative w-48 h-48 mx-auto">
                  <svg className="w-full h-full" viewBox="0 0 36 36" transform="rotate(-90)">
                     <path
@@ -88,7 +89,7 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground">
-              AI Observations
+              Observations
             </h3>
             <div className="flex items-center gap-3 text-muted-foreground" title="Assessment Areas">
               <BrainCircuit className="h-5 w-5"  aria-label="Memory"/>
@@ -145,7 +146,7 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
             <div className="flex items-center gap-3">
               <Lightbulb className="h-6 w-6 text-chart-4" />
               <h3 className="text-lg font-semibold text-foreground">
-                AI Recommendations & Next Steps
+                Recommendations & Next Steps
               </h3>
             </div>
             <ul className="space-y-2 list-disc list-inside text-foreground/80 p-4 bg-secondary rounded-lg border">

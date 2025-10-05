@@ -45,10 +45,13 @@ function ThemeToggle() {
     )
 }
 
-function Header() {
+function Header({ isSidebarOpen }: { isSidebarOpen: boolean }) {
   return (
     <header 
-        className={cn("fixed top-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300")}
+        className={cn(
+            "fixed top-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300 right-0",
+            isSidebarOpen ? "left-64" : "left-20"
+        )}
     >
       <div className="flex items-center justify-between h-full px-4">
         <div className="flex items-center gap-3">
@@ -70,7 +73,7 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
   return (
     <TooltipProvider delayDuration={0}>
       <aside className={cn("fixed top-0 left-0 z-40 h-screen bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
-        <div className={cn("flex items-center justify-between h-16 px-4")}>
+        <div className={cn("flex items-center h-16 px-4 justify-between")}>
             <div className={cn("flex items-center gap-2 transition-all")}>
                 <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0" />
                 <h1 className={cn("text-xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text transition-opacity duration-200", !isOpen && "opacity-0 w-0")}>
@@ -106,10 +109,13 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
   );
 }
 
-function Footer() {
+function Footer({ isSidebarOpen }: { isSidebarOpen: boolean }) {
     return (
         <footer 
-            className={cn("fixed bottom-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300")}
+            className={cn(
+                "fixed bottom-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300 right-0",
+                isSidebarOpen ? "left-64" : "left-20"
+            )}
         >
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
                 <span>Dementia Detect AI v1.0</span>
@@ -140,13 +146,13 @@ export default function AppLayout() {
             <div className={cn("flex-1 flex flex-col transition-all duration-300", 
                 isLeftSidebarOpen ? "pl-64" : "pl-20"
             )}>
-                <Header />
+                <Header isSidebarOpen={isLeftSidebarOpen}/>
                 <main className="flex-1 overflow-auto pt-16 pb-16">
-                    <div className="p-4 h-full flex items-center justify-center">
+                    <div className="mx-auto max-w-4xl p-4 h-full flex items-center justify-center">
                         <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
                     </div>
                 </main>
-                <Footer />
+                <Footer isSidebarOpen={isLeftSidebarOpen} />
             </div>
 
             <Button

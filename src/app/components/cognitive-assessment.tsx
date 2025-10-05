@@ -86,7 +86,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   if (gameState === "idle") {
     return (
         <Button variant="outline" onClick={startMemorizing} className="w-full">
-            Start a 15-second Memory Task
+            Start 15-Second Memory Task
         </Button>
     );
   }
@@ -100,7 +100,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
             <Badge key={word} variant="secondary" className="text-base px-3 py-1">{word}</Badge>
           ))}
         </div>
-        <p className="text-sm text-primary font-semibold">Time remaining: {countdown}s</p>
+        <p className="text-sm text-primary font-semibold">Time left: {countdown}s</p>
       </div>
     );
   }
@@ -108,9 +108,9 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   if (gameState === "recalling") {
     handleRecall();
     return (
-      <div className="p-4 border rounded-lg bg-green-100/50 text-green-800 text-center space-y-2 animate-in fade-in-0">
+      <div className="p-4 border rounded-lg bg-green-100/50 text-green-800 text-center space-y-2 animate-in fade-in-0 dark:bg-green-900/30 dark:text-green-300">
         <h4 className="font-semibold">Time's up!</h4>
-        <p className="text-sm">Please type the words you remember into the text box below. Then add any other thoughts or descriptions you'd like to include for the analysis.</p>
+        <p className="text-sm">Please type the words you remember into the box below.</p>
       </div>
     )
   }
@@ -320,8 +320,8 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
             {view === "text" && (
                 <Card className="w-full rounded-none border-0 sm:border sm:rounded-lg">
                     <CardHeader>
-                        <CardTitle className="text-2xl">Text & Speech Assessment</CardTitle>
-                        <CardDescription>Describe an experience, use your voice, or complete a memory task. The AI will analyze your input for cognitive markers.</CardDescription>
+                        <CardTitle className="text-2xl">Speech & Text Analysis</CardTitle>
+                        <CardDescription>Describe your day, use your voice, or take a memory test.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4 mb-6">
@@ -332,7 +332,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
                             <Textarea
                             ref={textareaRef}
                             name="userInput"
-                            placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
+                            placeholder="Describe your day or recall the words from the memory task..."
                             className="min-h-[180px] text-base"
                             required
                             disabled={isRecording || isTranscribing}
