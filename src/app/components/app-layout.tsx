@@ -45,7 +45,7 @@ function ThemeToggle() {
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
             >
             <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-[1.2rem] w-[12rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             <span className="sr-only">Toggle theme</span>
         </Button>
     )
@@ -60,11 +60,11 @@ export default function AppLayout() {
 
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar variant="floating" collapsible="icon">
         <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <BrainCircuit className="w-8 h-8 text-primary" />
-            <h1 className="text-xl font-semibold">ClarityCog</h1>
+          <div className="flex items-center gap-2 p-2 justify-center">
+            <BrainCircuit className="w-8 h-8 text-primary group-data-[collapsible=icon]:w-6 group-data-[collapsible=icon]:h-6" />
+            <h1 className="text-xl font-semibold group-data-[collapsible=icon]:hidden">ClarityCog</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -75,29 +75,24 @@ export default function AppLayout() {
                   onClick={() => setActiveView(item.id)}
                   isActive={activeView === item.id}
                   tooltip={item.name}
+                  className="h-12"
                 >
-                  <item.icon />
-                  <span>{item.name}</span>
+                  <item.icon className="text-sidebar-accent group-data-[active=true]:text-sidebar-accent-foreground"/>
+                  <span className="group-data-[active=true]:font-bold">{item.name}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
-            <div className="flex items-center justify-between p-2">
-                <p className="text-xs text-muted-foreground">
-                    <strong>Disclaimer:</strong> Not a medical tool.
-                </p>
-                <ThemeToggle />
-            </div>
+        <SidebarFooter className="items-center group-data-[collapsible=icon]:flex-col">
+            <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+                Not a medical tool.
+            </p>
+            <ThemeToggle />
         </SidebarFooter>
       </Sidebar>
+      <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-50 via-white to-cyan-100 dark:bg-gradient-to-br dark:from-gray-900 via-gray-900 to-indigo-950" />
       <SidebarInset>
-        <header className="flex items-center justify-between p-2 border-b">
-            <SidebarTrigger />
-            <h2 className="text-lg font-semibold">{assessments.find(a => a.id === activeView)?.name} Assessment</h2>
-            <div>{/* Placeholder for other header items */}</div>
-        </header>
         <main className="flex-1 overflow-auto p-4">
             <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
         </main>
