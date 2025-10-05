@@ -9,3 +9,4 @@ import '@/ai/flows/speech-to-text.ts';
 import '@/ai/flows/analyze-clock-drawing.ts';
 import '@/ai/flows/analyze-voice-biometrics.ts';
 import '@/ai/flows/mindy-chat-flow.ts';
+import '@/ai/flows/analyze-story-completion.ts';

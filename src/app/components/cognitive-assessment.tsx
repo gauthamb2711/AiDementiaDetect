@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio, Play, StopCircle, Send } from "lucide-react";
+import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio, Play, StopCircle, Send, BookOpen } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -21,6 +21,7 @@ import ClockDrawingTest from "./clock-drawing-test";
 import VocalAnalysisTest from "./vocal-analysis-test";
 import MindyChat from "./mindy-chat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import StoryBuilder from "./story-builder";
 
 
 const initialState: FormState = {
@@ -329,11 +330,12 @@ export default function CognitiveAssessment() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="chat">Chat with Mindy</TabsTrigger>
             <TabsTrigger value="text">Text & Speech</TabsTrigger>
             <TabsTrigger value="drawing">Clock Drawing</TabsTrigger>
             <TabsTrigger value="voice">Vocal Analysis</TabsTrigger>
+            <TabsTrigger value="story">Story Builder</TabsTrigger>
           </TabsList>
           <TabsContent value="chat" className="pt-4">
             <MindyChat />
@@ -392,6 +394,9 @@ export default function CognitiveAssessment() {
           </TabsContent>
            <TabsContent value="voice" className="pt-4">
             <VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} />
+          </TabsContent>
+          <TabsContent value="story" className="pt-4">
+              <StoryBuilder />
           </TabsContent>
         </Tabs>
       </CardContent>

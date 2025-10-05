@@ -5,6 +5,7 @@ import { analyzeClockDrawing } from "@/ai/flows/analyze-clock-drawing";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeVoiceBiometrics } from "@/ai/flows/analyze-voice-biometrics";
 import { mindyChatFlow } from "@/ai/flows/mindy-chat-flow";
+import { analyzeStoryCompletion, type AnalyzeStoryCompletionOutput } from "@/ai/flows/analyze-story-completion";
 import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
 
 import { z } from "zod";
@@ -48,6 +49,12 @@ export type MindyChatFormState = {
   message: string;
   data?: MindyChatOutput;
 };
+
+export type StoryAnalysisState = {
+  success: boolean;
+  message: string;
+  data?: AnalyzeStoryCompletionOutput;
+}
 
 export async function runCognitiveAnalysis(
   prevState: FormState,
@@ -230,4 +237,41 @@ export async function runMindyChat(
       message: "An unexpected error occurred with Mindy. Please try again later.",
     };
   }
+}
+
+const storyAnalysisSchema = z.object({
+  storyStarter: z.string(),
+  userCompletion: z.string().min(10, { message: "Please write a little more to complete the story." }),
+});
+
+export async function runStoryAnalysis(prevState: StoryAnalysisState, formData: FormData): Promise<StoryAnalysisState> {
+    const validatedFields = storyAnalysisSchema.safeParse({
+        storyStarter: formData.get('storyStarter'),
+        userCompletion: formData.get('userCompletion'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: validatedFields.error.flatten().fieldErrors.userCompletion?.[0] || 'Invalid input.',
+        };
+    }
+
+    try {
+        const result = await analyzeStoryCompletion(validatedFields.data);
+        if (!result) {
+            return { success: false, message: "Analysis failed. The AI could not process the story." };
+        }
+        return {
+            success: true,
+            message: "Story analysis successful.",
+            data: result,
+        };
+    } catch (error) {
+        console.error("Story Analysis Error:", error);
+        return {
+            success: false,
+            message: "An unexpected error occurred during story analysis.",
+        };
+    }
 }
