@@ -1,16 +1,18 @@
 
+
 "use client";
 
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { 
   BrainCircuit, MessageSquareText, Pencil, Waves, BookOpen, Zap, Bot, Sun, Moon, 
-  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, PanelRight
+  Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, PanelRight, ChevronLeft, ChevronRight
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze";
 
@@ -44,15 +46,12 @@ function ThemeToggle() {
     )
 }
 
-function Header() {
+function Header({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm">
+    <header className={cn("fixed top-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left]", isLeftSidebarOpen ? "left-64" : "left-20")}>
       <div className="flex items-center justify-between h-full px-4">
         <div className="flex items-center gap-3">
-          <BrainCircuit className="w-8 h-8 text-primary" />
-          <h1 className="text-2xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text">
-            Dementia Detect AI
-          </h1>
+          {/* This space can be used for breadcrumbs or page titles if needed */}
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon"><Bell className="w-5 h-5" /></Button>
@@ -65,29 +64,46 @@ function Header() {
   );
 }
 
-function LeftSidebar({ activeView, setActiveView }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void }) {
+function LeftSidebar({ activeView, setActiveView, isOpen, setIsOpen }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean, setIsOpen: (isOpen: boolean) => void }) {
   return (
     <TooltipProvider delayDuration={0}>
-      <aside className="fixed top-16 bottom-16 left-0 z-40 w-16 bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-hidden flex flex-col items-center py-4">
-        <nav className="flex flex-col gap-2 items-center">
+      <aside className={cn("fixed top-0 bottom-16 left-0 z-50 bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
+        <div className="flex items-center justify-between h-16 px-4">
+          <div className={cn("flex items-center gap-3", !isOpen && "justify-center w-full")}>
+              <BrainCircuit className="w-8 h-8 text-primary flex-shrink-0" />
+              <h1 className={cn("text-xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text transition-opacity duration-200", !isOpen && "opacity-0 w-0")}>
+                Dementia Detect AI
+              </h1>
+          </div>
+        </div>
+        <nav className="flex flex-col gap-2 px-2 py-4">
           {assessments.map((item) => (
             <Tooltip key={item.id}>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className={`w-12 h-12 rounded-lg transition-all duration-300 ${activeView === item.id ? 'bg-primary/20 text-primary border-primary/50 border' : 'text-muted-foreground'}`}
+                  className={cn(
+                    "w-full h-12 rounded-lg transition-all duration-300 flex items-center justify-start gap-3",
+                    activeView === item.id ? 'bg-primary/20 text-primary border-primary/50 border' : 'text-muted-foreground',
+                    !isOpen && "justify-center"
+                  )}
                   onClick={() => setActiveView(item.id)}
                 >
-                  <item.icon className="w-6 h-6" />
+                  <item.icon className="w-6 h-6 flex-shrink-0" />
+                  <span className={cn("transition-opacity", !isOpen && "opacity-0 w-0")}>{item.name}</span>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="right">
+              {!isOpen && <TooltipContent side="right">
                 <p>{item.name}</p>
-              </TooltipContent>
+              </TooltipContent>}
             </Tooltip>
           ))}
         </nav>
+        <div className="absolute bottom-0 left-0 right-0 p-2 bg-background/50 border-t border-white/5">
+             <Button variant="ghost" size="icon" className="w-full h-10" onClick={() => setIsOpen(!isOpen)}>
+                {isOpen ? <ChevronLeft /> : <ChevronRight />}
+            </Button>
+        </div>
       </aside>
     </TooltipProvider>
   );
@@ -132,9 +148,9 @@ function RightSidebar() {
   );
 }
 
-function Footer() {
+function Footer({isLeftSidebarOpen}: {isLeftSidebarOpen: boolean}) {
     return (
-        <footer className="fixed bottom-0 left-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm">
+        <footer className={cn("fixed bottom-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm transition-[left]", isLeftSidebarOpen ? "left-64" : "left-20")}>
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
                 <span>Dementia Detect AI v1.0</span>
                 <a href="#" className="hover:text-primary">Help</a>
@@ -148,6 +164,7 @@ function Footer() {
 
 export default function AppLayout() {
   const [activeView, setActiveView] = useState<AssessmentView>("chat");
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
 
   const handleNewAnalysis = () => {
     // This function can be used to reset state if needed
@@ -156,15 +173,15 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950" />
-      <Header />
-      <LeftSidebar activeView={activeView} setActiveView={setActiveView} />
-      <main className="pt-16 pb-16 pl-16 pr-16 md:pr-64 h-screen overflow-auto">
+      <Header isLeftSidebarOpen={isLeftSidebarOpen} />
+      <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} setIsOpen={setIsLeftSidebarOpen} />
+      <main className={cn("pt-16 pb-16 pr-16 md:pr-64 h-screen overflow-auto transition-all duration-300", isLeftSidebarOpen ? "pl-64" : "pl-20")}>
          <div className="p-4 h-full flex items-center justify-center">
             <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
         </div>
       </main>
       <RightSidebar />
-      <Footer />
+      <Footer isLeftSidebarOpen={isLeftSidebarOpen} />
     </div>
   );
 }
