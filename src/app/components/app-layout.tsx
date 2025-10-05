@@ -51,7 +51,7 @@ function Header() {
         <div className="flex items-center gap-3">
           <BrainCircuit className="w-8 h-8 text-primary" />
           <h1 className="text-2xl font-bold tracking-tighter bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text">
-            ClarityCog
+            Dementia Detect AI
           </h1>
         </div>
         <div className="flex items-center gap-2">
@@ -136,7 +136,7 @@ function Footer() {
     return (
         <footer className="fixed bottom-0 left-0 right-0 z-50 h-16 bg-background/80 backdrop-blur-sm">
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
-                <span>ClarityCog v1.0</span>
+                <span>Dementia Detect AI v1.0</span>
                 <a href="#" className="hover:text-primary">Help</a>
                 <a href="#" className="hover:text-primary">Contact</a>
                 <a href="#" className="hover:text-primary">About</a>

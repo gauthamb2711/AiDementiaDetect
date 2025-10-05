@@ -11,7 +11,7 @@ const fontSans = FontSans({
 })
 
 export const metadata: Metadata = {
-  title: 'ClarityCog',
+  title: 'Dementia Detect AI',
   description: 'An AI-powered assistant for early-stage cognitive assessment.',
 };
 

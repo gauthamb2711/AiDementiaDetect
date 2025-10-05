@@ -1,4 +1,4 @@
-# ClarityCog
+# Dementia Detect AI
 
 This is a Next.js application that acts as an AI-powered assistant for early-stage cognitive assessment.
 
