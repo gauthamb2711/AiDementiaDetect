@@ -30,6 +30,11 @@ export type AnalysisResult = {
     weaknesses: string[];
   };
   nextSteps: string[];
+  performance?: {
+    correct: number;
+    total: number;
+    percentage: number;
+  };
 };
 
 export type FormState = {
@@ -333,7 +338,17 @@ export async function getNewPuzzle(): Promise<FocusPulseState> {
 export async function runFocusPulseAnalysis(input: FocusAnalysisInput): Promise<FocusPulseState> {
     try {
         const analysis = await analyzeFocusPuzzle(input);
-        return { analysis };
+        
+        // Add performance data
+        const isCorrect = input.userAnswer.toLowerCase() === input.correctAnswer.toLowerCase();
+        const performanceData = {
+            correct: isCorrect ? 1 : 0,
+            total: 1,
+            percentage: isCorrect ? 100 : 0
+        };
+
+        return { analysis: { ...analysis, performance: performanceData } };
+
     } catch (error) {
         console.error("Error analyzing puzzle:", error);
         return { error: "Could not analyze your answer. Please try again." };
@@ -353,7 +368,16 @@ export async function getNewRecallSentence(): Promise<ReverseRecallState> {
 export async function runReverseRecallAnalysis(input: ReverseRecallInput): Promise<ReverseRecallState> {
     try {
         const analysis = await analyzeReverseRecall(input);
-        return { analysis };
+        // Simple check for performance, can be improved.
+        const reversed = input.originalSentence.split(' ').reverse().join(' ');
+        const isCorrect = input.userAnswer.toLowerCase() === reversed.toLowerCase();
+         const performanceData = {
+            correct: isCorrect ? 1 : 0,
+            total: 1,
+            percentage: isCorrect ? 100 : 0
+        };
+
+        return { analysis: { ...analysis, performance: performanceData } };
     } catch (error) {
         console.error("Error analyzing recall:", error);
         return { error: "Could not analyze your answer. Please try again." };
@@ -413,7 +437,13 @@ export async function getNewRealitySwap(): Promise<RealitySwapState> {
 export async function runRealitySwapAnalysis(input: RealitySwapResponseInput): Promise<RealitySwapState> {
     try {
         const analysis = await analyzeRealitySwapResponse(input);
-        return { analysis };
+         const isCorrect = input.userChoice === input.correctChoice;
+         const performanceData = {
+            correct: isCorrect ? 1 : 0,
+            total: 1,
+            percentage: isCorrect ? 100 : 0
+        };
+        return { analysis: { ...analysis, performance: performanceData } };
     } catch (error) {
         console.error("Error analyzing reality swap response:", error);
         return { error: "Could not analyze your answer. Please try again." };
@@ -433,7 +463,13 @@ export async function getNewWordMaze(): Promise<WordMazeState> {
 export async function runWordMazeAnalysis(input: WordMazeAnalysisInput): Promise<WordMazeState> {
     try {
         const analysis = await analyzeWordMaze(input);
-        return { analysis };
+         const isCorrect = input.possibleAnswers.map(a => a.toLowerCase()).includes(input.userAnswer.toLowerCase());
+         const performanceData = {
+            correct: isCorrect ? 1 : 0,
+            total: 1,
+            percentage: isCorrect ? 100 : 0
+        };
+        return { analysis: { ...analysis, performance: performanceData } };
     } catch (error) {
         console.error("Error analyzing word maze:", error);
         return { error: "Could not analyze your answer. Please try again." };

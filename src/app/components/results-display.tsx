@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { type AnalysisResult } from "@/app/actions";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+
 
 interface ResultsDisplayProps {
   result: AnalysisResult;
@@ -31,6 +34,53 @@ const getRiskInfo = (score: number) => {
   };
 };
 
+const PerformanceSummary = ({ performance }: { performance: AnalysisResult['performance'] }) => {
+  if (!performance) return null;
+
+  const { percentage, correct, total } = performance;
+
+  const getPerformanceColor = (score: number) => {
+    if (score < 50) return "text-destructive";
+    if (score < 80) return "text-yellow-400";
+    return "text-green-400";
+  };
+  
+  const getProgressColorClass = (score: number) => {
+    if (score < 50) return "bg-destructive";
+    if (score < 80) return "bg-yellow-400";
+    return "bg-green-400";
+  }
+
+  const colorClass = getPerformanceColor(percentage);
+
+  return (
+    <div className="space-y-4 animate-in fade-in-0 duration-500">
+      <Card className="bg-background/60 backdrop-blur-sm border-primary/20">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold text-foreground">Performance Summary</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center space-y-4">
+          <div 
+            className={cn("text-6xl font-bold", colorClass)}
+            style={{ textShadow: `0 0 15px var(--fallback-p,oklch(var(--p)/.5))` }}
+          >
+            {percentage}%
+            <span className="text-4xl"> Correct</span>
+          </div>
+          <Progress 
+            value={percentage} 
+            className="h-3 [&>div]:transition-all [&>div]:duration-500" 
+            indicatorClassName={getProgressColorClass(percentage)}
+          />
+          <p className="text-sm text-muted-foreground">
+            Based on {correct} correct answer{correct === 1 ? '' : 's'} out of {total} total question{total === 1 ? '' : 's'}.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
 export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplayProps) {
   const riskInfo = getRiskInfo(result.riskScore);
   const recommendationColorClass = result.recommendation.toLowerCase().includes('normal')
@@ -42,7 +92,7 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
   return (
     <Card className="w-full max-w-2xl shadow-xl rounded-xl animate-in fade-in-0 zoom-in-95">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Assessment Report</CardTitle>
+        <CardTitle className="text-2xl">Assessment Report</CardTitle>
         <CardDescription>
             A summary of the cognitive assessment based on your input.
         </CardDescription>
@@ -101,6 +151,8 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
           </p>
         </div>
         
+        {result.performance && <PerformanceSummary performance={result.performance} />}
+
         <div className="space-y-6">
             <h3 className="text-lg font-semibold text-foreground text-center">
               Strengths & Weaknesses
