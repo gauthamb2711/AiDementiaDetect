@@ -6,16 +6,12 @@ import { useTheme } from "next-themes";
 import { 
   BrainCircuit, Bot, MessageSquareText, Pencil, Waves, BookOpen, Zap, 
   Repeat, Ear, Sparkles, Layers, Milestone, Settings, Bell, User, PanelLeft, 
-  PanelRight, Lightbulb, ListChecks, Notebook, Timer, Smile, Palette, Sun, Moon
+  PanelRight, Sun, Moon
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { Progress } from "@/components/ui/progress";
-import { Textarea } from "@/components/ui/textarea";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze";
 
@@ -52,13 +48,14 @@ function ThemeToggle() {
 function Header() {
   return (
     <header 
-        className={cn("fixed top-0 left-0 right-0 z-30 h-16 bg-background/80 backdrop-blur-sm")}
+        className={cn("fixed top-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300")}
     >
       <div className="flex items-center justify-between h-full px-4">
         <div className="flex items-center gap-3">
           {/* This space can be used for breadcrumbs or page titles if needed */}
         </div>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Button variant="ghost" size="icon"><Bell className="w-5 h-5" /></Button>
           <Button variant="ghost" size="icon"><Settings className="w-5 h-5" /></Button>
           <Button variant="ghost" size="icon"><User className="w-5 h-5" /></Button>
@@ -109,113 +106,10 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
   );
 }
 
-function RightSidebar({isOpen, onToggle}: {isOpen: boolean, onToggle: () => void}) {
-  const [progress, setProgress] = useState(33);
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => setProgress(66), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <aside className={cn("fixed top-0 right-0 z-40 h-screen bg-background/60 backdrop-blur-lg border-l border-white/5 transition-all duration-300", isOpen ? 'w-64' : 'w-16')}>
-      <div className="h-full flex flex-col">
-        <div className="flex items-center justify-between h-16 p-2">
-           {isOpen && <h3 className="font-semibold text-sm px-2">Info & Tools</h3>}
-           <Button variant="ghost" size="icon" onClick={onToggle}>
-            {isOpen ? <PanelRight /> : <PanelLeft />}
-          </Button>
-        </div>
-        <ScrollArea className={cn("flex-1 transition-opacity duration-300", isOpen ? 'opacity-100' : 'opacity-0')}>
-          {isOpen && (
-            <div className="space-y-4 p-4">
-              <Card className="bg-white/5 border-white/10">
-                <CardHeader className="p-3">
-                  <CardTitle className="text-sm flex items-center gap-2"><Timer className="w-4 h-4"/> Assessment Progress</CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0">
-                  <Progress value={progress} className="h-2 w-full bg-primary/20" />
-                   <p className="text-xs text-muted-foreground mt-1 text-center">{progress}% complete</p>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white/5 border-white/10">
-                <CardHeader className="p-3">
-                  <CardTitle className="text-sm flex items-center gap-2"><Lightbulb className="w-4 h-4"/> Quick Insights</CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0 text-xs text-muted-foreground">
-                  "Staying hydrated can help improve focus. Have you had a glass of water recently?"
-                </CardContent>
-              </Card>
-
-               <Card className="bg-white/5 border-white/10">
-                <CardHeader className="p-3">
-                  <CardTitle className="text-sm flex items-center gap-2"><ListChecks className="w-4 h-4" /> Recent Activity</CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0 text-xs space-y-2">
-                    <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                        <BookOpen className="w-3 h-3" />
-                        <span>Story Builder test</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                        <Pencil className="w-3 h-3" />
-                        <span>Clock Drawing test</span>
-                    </div>
-                     <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                        <Bot className="w-3 h-3" />
-                        <span>Chat with Mindy</span>
-                    </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white/5 border-white/10">
-                <CardHeader className="p-3">
-                  <CardTitle className="text-sm flex items-center gap-2"><Notebook className="w-4 h-4" /> Quick Notes</CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0">
-                  <Textarea placeholder="Jot down a thought..." className="text-xs h-20 bg-transparent border-white/20"/>
-                </CardContent>
-              </Card>
-
-              <div className="grid grid-cols-2 gap-4">
-                <Card className="bg-white/5 border-white/10 text-center">
-                  <CardHeader className="p-2 pb-0">
-                    <CardTitle className="text-xs flex items-center justify-center gap-2"><Smile className="w-3 h-3"/> Mood</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-2">
-                    <p className="text-xl">😊</p>
-                  </CardContent>
-                </Card>
-                 <Card className="bg-white/5 border-white/10 text-center">
-                  <CardHeader className="p-2 pb-0">
-                    <CardTitle className="text-xs flex items-center justify-center gap-2"><Timer className="w-3 h-3"/> Focus</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-2">
-                     <p className="text-lg font-bold">45m</p>
-                  </CardContent>
-                </Card>
-              </div>
-
-               <Card className="bg-white/5 border-white/10">
-                <CardHeader className="p-3">
-                  <CardTitle className="text-sm flex items-center gap-2"><Palette className="w-4 h-4"/> Theme</CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0 flex justify-center">
-                  <ThemeToggle />
-                </CardContent>
-              </Card>
-            </div>
-          )}
-        </ScrollArea>
-      </div>
-    </aside>
-  );
-}
-
 function Footer() {
     return (
         <footer 
-            className={cn("fixed bottom-0 left-0 right-0 z-30 h-16 bg-background/80 backdrop-blur-sm")}
+            className={cn("fixed bottom-0 z-30 h-16 bg-background/80 backdrop-blur-sm transition-all duration-300")}
         >
             <div className="flex items-center justify-center h-full text-xs text-muted-foreground gap-4">
                 <span>Dementia Detect AI v1.0</span>
@@ -231,7 +125,6 @@ function Footer() {
 export default function AppLayout() {
   const [activeView, setActiveView] = useState<AssessmentView>("chat");
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
-  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(true);
 
   const handleNewAnalysis = () => {
     // This function can be used to reset state if needed
@@ -245,8 +138,7 @@ export default function AppLayout() {
             <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} onToggle={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)} />
             
             <div className={cn("flex-1 flex flex-col transition-all duration-300", 
-                isLeftSidebarOpen ? "pl-64" : "pl-20",
-                isRightSidebarOpen ? "pr-64" : "pr-16"
+                isLeftSidebarOpen ? "pl-64" : "pl-20"
             )}>
                 <Header />
                 <main className="flex-1 overflow-auto pt-16 pb-16">
@@ -256,8 +148,6 @@ export default function AppLayout() {
                 </main>
                 <Footer />
             </div>
-
-            <RightSidebar isOpen={isRightSidebarOpen} onToggle={() => setIsRightSidebarOpen(!isRightSidebarOpen)} />
 
             <Button
                 variant="ghost"
