@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import ClockDrawingTest from "./clock-drawing-test";
 import VocalAnalysisTest from "./vocal-analysis-test";
+import MindyChat from "./mindy-chat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
@@ -314,11 +315,15 @@ export default function CognitiveAssessment() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="chat">Chat with Mindy</TabsTrigger>
             <TabsTrigger value="text">Text & Speech</TabsTrigger>
             <TabsTrigger value="drawing">Clock Drawing</TabsTrigger>
             <TabsTrigger value="voice">Vocal Analysis</TabsTrigger>
           </TabsList>
+          <TabsContent value="chat" className="pt-4">
+            <MindyChat />
+          </TabsContent>
           <TabsContent value="text" className="pt-4">
              <div className="space-y-4 mb-6">
                 <MemoryGame onComplete={handleMemoryTaskComplete} />

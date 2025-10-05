@@ -4,6 +4,9 @@ import { analyzeUserInputForDementiaSigns } from "@/ai/flows/analyze-user-input-
 import { analyzeClockDrawing } from "@/ai/flows/analyze-clock-drawing";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeVoiceBiometrics } from "@/ai/flows/analyze-voice-biometrics";
+import { mindyChatFlow } from "@/ai/flows/mindy-chat-flow";
+import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
+
 import { z } from "zod";
 
 const cognitiveAnalysisSchema = z.object({
@@ -40,6 +43,11 @@ export type VoiceAnalysisFormState = {
     data?: VoiceBiometricsResult;
 };
 
+export type MindyChatFormState = {
+  success: boolean;
+  message: string;
+  data?: MindyChatOutput;
+};
 
 export async function runCognitiveAnalysis(
   prevState: FormState,
@@ -179,6 +187,44 @@ export async function runVoiceBiometricsAnalysis(formData: FormData): Promise<Vo
     return {
       success: false,
       message: "An unexpected error occurred during voice analysis. Please try again later.",
+    };
+  }
+}
+
+export async function runMindyChat(
+  history: MindyChatHistory,
+  userInput: string
+): Promise<MindyChatFormState> {
+  const validatedInput = MindyChatInputSchema.safeParse({
+    history: history,
+    userInput: userInput,
+  });
+
+  if (!validatedInput.success) {
+    return {
+      success: false,
+      message: "Invalid input.",
+    };
+  }
+
+  try {
+    const result = await mindyChatFlow(validatedInput.data);
+    
+    if (!result) {
+        return { success: false, message: "Mindy did not return a response. Please try again." };
+    }
+
+    return {
+      success: true,
+      message: "Response successful.",
+      data: result,
+    };
+
+  } catch (error) {
+    console.error("Mindy Chat Error:", error);
+    return {
+      success: false,
+      message: "An unexpected error occurred with Mindy. Please try again later.",
     };
   }
 }
