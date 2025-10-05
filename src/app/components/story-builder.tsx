@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useFormStatus } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useEffect, useState, useRef } from "react";
 import { runStoryAnalysis, type StoryAnalysisState, type AnalysisResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
