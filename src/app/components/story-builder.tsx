@@ -1,14 +1,13 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
-import { useEffect, useState } from "react";
-import { runStoryAnalysis, type StoryAnalysisState } from "@/app/actions";
+import { useEffect, useState, useRef } from "react";
+import { runStoryAnalysis, type StoryAnalysisState, type AnalysisResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, RefreshCw, Sparkles, BookCopy, Zap, MemoryStick } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from "../ui/badge";
 
 const storyStarters = [
     "The old lighthouse keeper found a mysterious, sealed bottle washed up on the shore after a storm...",
@@ -38,60 +37,21 @@ function SubmitButton() {
   );
 }
 
-function StoryAnalysisResults({ data, onNewStory }: { data: NonNullable<StoryAnalysisState['data']>, onNewStory: () => void }) {
-    return (
-        <div className="space-y-6 animate-in fade-in-0">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Sparkles className="text-chart-4" />AI Feedback on Your Story</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                     <div className="space-y-2">
-                        <h4 className="font-semibold flex items-center gap-2"><BookCopy className="text-primary"/>Logic and Coherence</h4>
-                        <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md border">{data.logicAndCoherence}</p>
-                    </div>
-                     <div className="space-y-2">
-                        <h4 className="font-semibold flex items-center gap-2"><Zap className="text-primary"/>Creativity and Imagination</h4>
-                        <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md border">{data.creativityAndImagination}</p>
-                    </div>
-                     <div className="space-y-2">
-                        <h4 className="font-semibold flex items-center gap-2"><MemoryStick className="text-primary"/>Memory and Recall</h4>
-                        <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md border">{data.memoryAndRecall}</p>
-                    </div>
-                </CardContent>
-            </Card>
-             <Card className="bg-primary/10 border-primary/20">
-                <CardHeader>
-                    <CardTitle className="text-lg">Overall Feedback</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-primary-foreground/90">{data.overallFeedback}</p>
-                </CardContent>
-            </Card>
-            <Button onClick={onNewStory} variant="outline" className="w-full">
-                <RefreshCw className="mr-2 h-4 w-4" /> Try Another Story
-            </Button>
-        </div>
-    )
+interface StoryBuilderProps {
+  onComplete: (analysis: AnalysisResult) => void;
 }
 
-
-export default function StoryBuilder() {
+export default function StoryBuilder({ onComplete }: StoryBuilderProps) {
   const [state, formAction] = useFormState(runStoryAnalysis, initialState);
   const [storyStarter, setStoryStarter] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
 
   const { toast } = useToast();
 
   const handleNewStory = () => {
     const newStarter = storyStarters[Math.floor(Math.random() * storyStarters.length)];
     setStoryStarter(newStarter);
-    // Reset form state
-    state.success = false;
-    state.message = "";
-    state.data = undefined;
-    // We can reset the form using the native reset method
-    const form = document.getElementById('story-form') as HTMLFormElement;
-    form?.reset();
+    formRef.current?.reset();
   };
 
   useEffect(() => {
@@ -99,18 +59,18 @@ export default function StoryBuilder() {
   }, []);
   
   useEffect(() => {
-    if (!state.success && state.message) {
+    if (state.success && state.data) {
+        onComplete(state.data);
+        handleNewStory();
+    } else if (!state.success && state.message) {
       toast({
         variant: "destructive",
         title: "Submission Error",
         description: state.message,
       });
     }
-  }, [state, toast]);
+  }, [state, toast, onComplete]);
 
-  if (state.success && state.data) {
-    return <StoryAnalysisResults data={state.data} onNewStory={handleNewStory} />;
-  }
 
   return (
     <div className="space-y-4">
@@ -118,7 +78,7 @@ export default function StoryBuilder() {
             <h4 className="font-semibold text-lg">Cognitive Story Builder</h4>
             <p className="text-muted-foreground">Continue the story below. The AI will analyze your writing for creativity, logic, and memory.</p>
         </div>
-        <form id="story-form" action={formAction} className="space-y-4">
+        <form ref={formRef} action={formAction} className="space-y-4">
             <input type="hidden" name="storyStarter" value={storyStarter} />
             <Card>
                 <CardContent className="p-6">

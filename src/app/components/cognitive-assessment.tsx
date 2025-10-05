@@ -371,8 +371,8 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
             )}
             {view === "drawing" && <ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} />}
             {view === "voice" && <VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} />}
-            {view === "story" && <StoryBuilder />}
-            {view === "focus" && <FocusPulse />}
+            {view === "story" && <StoryBuilder onComplete={handleAnalysisComplete} />}
+            {view === "focus" && <FocusPulse onComplete={handleAnalysisComplete} />}
             {view === "recall" && <ReverseRecallChallenge onComplete={handleAnalysisComplete} />}
         </div>
     </div>

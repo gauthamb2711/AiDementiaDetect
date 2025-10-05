@@ -27,10 +27,16 @@ const FocusAnalysisInputSchema = z.object({
 });
 export type FocusAnalysisInput = z.infer<typeof FocusAnalysisInputSchema>;
 
+// This schema is compatible with the main AnalysisResult type
 const FocusAnalysisOutputSchema = z.object({
-  isCorrect: z.boolean().describe("Whether the user's answer was correct."),
-  feedback: z.string().describe("Encouraging feedback for the user based on their performance."),
-  speedRemark: z.string().describe("A comment on the user's response time (e.g., 'Quick thinking!', 'Good pace.')."),
+  riskScore: z.number().describe('A risk score (0-100) indicating the likelihood of cognitive impairment based on the puzzle performance.'),
+  observations: z.string().describe('Plain language observations about the accuracy and speed of the answer, and what that might indicate about attention and processing speed.'),
+  recommendation: z.string().describe("A summary recommendation based on the risk score, which will be one of 'Normal', 'Monitor', or 'Needs Clinical Referral'."),
+  strengthsAndWeaknesses: z.object({
+    strengths: z.array(z.string()).describe('A list of cognitive areas where the user showed strong performance (e.g., "Quick Processing Speed", "High Accuracy").'),
+    weaknesses: z.array(z.string()).describe('A list of cognitive areas where the user showed potential issues (e.g., "Slower Response Time", "Minor Inaccuracy").'),
+  }).describe('A breakdown of cognitive strengths and weaknesses.'),
+  nextSteps: z.array(z.string()).describe('A list of actionable next steps or tips for the user based on the analysis.'),
 });
 export type FocusAnalysisOutput = z.infer<typeof FocusAnalysisOutputSchema>;
 
@@ -70,21 +76,33 @@ const analyzePuzzlePrompt = ai.definePrompt({
     name: 'analyzeFocusPuzzlePrompt',
     input: { schema: FocusAnalysisInputSchema },
     output: { schema: FocusAnalysisOutputSchema },
-    prompt: `You are an AI concentration checker. The user was given a puzzle and responded.
+    prompt: `You are a neuropsychologist analyzing a "Focus Pulse" test. The user was given a puzzle to solve.
 
 Puzzle: "{{{question}}}"
 Correct Answer: "{{{correctAnswer}}}"
 User's Answer: "{{{userAnswer}}}"
 Time Taken: {{{timeTaken}}} seconds.
 
-Analyze the user's answer:
-1.  **isCorrect**: Is the user's answer exactly correct? (Case-insensitive for word puzzles).
-2.  **feedback**: Provide gentle, encouraging feedback. If correct, praise them. If incorrect, gently state the correct answer without being discouraging.
-3.  **speedRemark**: Based on the time taken, provide a brief, positive comment.
-    - < 3 seconds: "Impressive speed!"
-    - 3-7 seconds: "Quick thinking!"
-    - 7-12 seconds: "A steady pace, well done!"
-    - > 12 seconds: "Good focus and effort!"`,
+Analyze the user's performance and generate a full cognitive analysis.
+
+1.  **Determine Correctness**: First, check if the user's answer is correct (case-insensitive for word puzzles).
+
+2.  **Generate Risk Score**: Based on correctness and speed, calculate a risk score from 0-100.
+    - **Correct & Quick (< 7 seconds):** Low Risk (0-20). Indicates sharp processing speed and good attention.
+    - **Correct & Steady (7-15 seconds):** Low-Medium Risk (21-40). Indicates good accuracy but slower processing speed.
+    - **Correct & Slow (> 15 seconds):** Medium Risk (41-60). Suggests significant difficulty with processing speed or attention, even if the answer is eventually correct.
+    - **Incorrect (any speed):** High Risk (61-100). An incorrect answer is a strong indicator of a lapse in concentration or reasoning. The faster the incorrect answer, the higher the score (suggesting impulsivity over inaccuracy).
+
+3.  **Provide Observations**: Write a plain-language summary. Mention accuracy and comment on the speed (e.g., "The answer was correct and provided very quickly, suggesting excellent focus," or "The answer was incorrect, indicating a possible lapse in attention.").
+
+4.  **Identify Strengths & Weaknesses**:
+    - **Strengths**: Note things like "High Accuracy", "Fast Processing Speed", "Good Problem-Solving".
+    - **Weaknesses**: Note things like "Inaccuracy", "Slower Response Time", "Attention Lapse".
+
+5.  **Give Recommendation & Next Steps**:
+    - **Normal (Low Risk):** Recommend brain-training games or puzzles.
+    - **Monitor (Medium Risk):** Suggest mindfulness exercises to improve focus and attention.
+    - **Needs Clinical Referral (High Risk):** Strongly advise discussing attention and concentration issues with a healthcare provider.`,
 });
 
 const analyzeFocusPuzzleFlow = ai.defineFlow(
