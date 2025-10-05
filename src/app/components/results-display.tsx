@@ -69,8 +69,10 @@ export default function ResultsDisplay({ result, onNewAnalysis }: ResultsDisplay
                     />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-5xl font-bold" style={{ color: riskInfo.color }}>{result.riskScore}</span>
-                    <span className="text-3xl font-bold text-muted-foreground">%</span>
+                    <div className="flex items-baseline">
+                        <span className="text-5xl font-bold" style={{ color: riskInfo.color }}>{result.riskScore}</span>
+                        <span className="text-3xl font-bold text-muted-foreground">%</span>
+                    </div>
                 </div>
             </div>
              <div className={`flex items-center justify-center gap-3 p-3 rounded-lg ${riskInfo.bgColor}`}>
