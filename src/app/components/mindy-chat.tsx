@@ -28,11 +28,12 @@ export default function MindyChat() {
   const [observation, setObservation] = useState<string | null>(null);
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
+    if (viewportRef.current) {
+      viewportRef.current.scrollTo({
+        top: viewportRef.current.scrollHeight,
         behavior: "smooth",
       });
     }
@@ -72,11 +73,10 @@ export default function MindyChat() {
   };
 
   return (
-    <div className="flex flex-col h-[60vh] space-y-4">
+    <div className="flex flex-col space-y-4">
       <Card className="flex-1 flex flex-col">
         <CardContent className="flex-1 flex flex-col p-4">
-          <ScrollArea className="flex-1 pr-4" ref={scrollAreaRef}>
-            <div className="space-y-6">
+          <div className="flex-1 pr-4 space-y-6">
               {history.map((message, index) => (
                 <div key={index} className={`flex items-start gap-3 ${message.role === "user" ? "justify-end" : ""}`}>
                   {message.role === "model" && (
@@ -105,7 +105,6 @@ export default function MindyChat() {
                 </div>
               )}
             </div>
-          </ScrollArea>
         </CardContent>
       </Card>
       
