@@ -8,6 +8,7 @@ import { mindyChatFlow } from "@/ai/flows/mindy-chat-flow";
 import { analyzeStoryCompletion, type AnalyzeStoryCompletionOutput } from "@/ai/flows/analyze-story-completion";
 import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, type MindyChatOutput, type MindyChatHistory } from "@/ai/schemas";
 import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysisInput, type FocusAnalysisOutput } from "@/ai/flows/focus-pulse";
+import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput, type AnalysisResult as ReverseRecallAnalysisResult } from "@/ai/flows/reverse-recall-challenge";
 
 import { z } from "zod";
 
@@ -60,6 +61,12 @@ export type StoryAnalysisState = {
 export type FocusPulseState = {
     puzzle?: Puzzle;
     analysis?: FocusAnalysisOutput;
+    error?: string;
+}
+
+export type ReverseRecallState = {
+    sentence?: Sentence;
+    analysis?: ReverseRecallAnalysisResult;
     error?: string;
 }
 
@@ -300,6 +307,26 @@ export async function runFocusPulseAnalysis(input: FocusAnalysisInput): Promise<
         return { analysis };
     } catch (error) {
         console.error("Error analyzing puzzle:", error);
+        return { error: "Could not analyze your answer. Please try again." };
+    }
+}
+
+export async function getNewRecallSentence(): Promise<ReverseRecallState> {
+    try {
+        const sentence = await generateChallengeSentence();
+        return { sentence };
+    } catch (error) {
+        console.error("Error generating sentence:", error);
+        return { error: "Could not generate a new sentence. Please try again." };
+    }
+}
+
+export async function runReverseRecallAnalysis(input: ReverseRecallInput): Promise<ReverseRecallState> {
+    try {
+        const analysis = await analyzeReverseRecall(input);
+        return { analysis };
+    } catch (error) {
+        console.error("Error analyzing recall:", error);
         return { error: "Could not analyze your answer. Please try again." };
     }
 }

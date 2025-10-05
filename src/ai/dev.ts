@@ -11,3 +11,4 @@ import '@/ai/flows/analyze-voice-biometrics.ts';
 import '@/ai/flows/mindy-chat-flow.ts';
 import '@/ai/flows/analyze-story-completion.ts';
 import '@/ai/flows/focus-pulse.ts';
+import '@/ai/flows/reverse-recall-challenge.ts';
