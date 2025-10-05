@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio } from "lucide-react";
+import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio, Play, StopCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -46,15 +46,15 @@ function SubmitButton() {
 }
 
 const wordLists = [
-    ["Forest", "Camera", "Yellow", "Violin", "Moon", "Bottle", "Bridge"],
-    ["Ocean", "Bicycle", "Purple", "Guitar", "Star", "Blanket", "Mountain"],
-    ["Desert", "Telescope", "Orange", "Flute", "Cloud", "Pillow", "Valley"],
-    ["Jungle", "Microphone", "Indigo", "Drums", "Rain", "Candle", "Island"]
+    ["Forest", "Camera", "Yellow", "Violin", "Moon", "Bottle", "Bridge", "Ticket", "Sunshine"],
+    ["Ocean", "Bicycle", "Purple", "Guitar", "Star", "Blanket", "Mountain", "Diamond", "Echo"],
+    ["Desert", "Telescope", "Orange", "Flute", "Cloud", "Pillow", "Valley", "River", "Magic"],
+    ["Jungle", "Microphone", "Indigo", "Drums", "Rain", "Candle", "Island", "Castle", "Whisper"]
 ];
 
 function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   const [gameState, setGameState] = useState<"idle" | "memorizing" | "recalling" | "finished">("idle");
-  const [countdown, setCountdown] = useState(20);
+  const [countdown, setCountdown] = useState(15);
   const [currentWords, setCurrentWords] = useState<string[]>([]);
   const timerRef = useRef<NodeJS.Timeout>();
 
@@ -72,7 +72,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
     const selectedWords = wordLists[randomIndex];
     setCurrentWords(selectedWords);
     setGameState("memorizing");
-    setCountdown(20);
+    setCountdown(15);
   };
   
   const handleRecall = () => {
@@ -84,7 +84,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   if (gameState === "idle") {
     return (
         <Button variant="outline" onClick={startMemorizing} className="w-full">
-            Start a 20-second Memory Task
+            Start a 15-second Memory Task
         </Button>
     );
   }
@@ -185,6 +185,9 @@ export default function CognitiveAssessment() {
 
 
   const handleStartRecording = async () => {
+    setResult(null);
+    setVoiceResult(null);
+    if (isRecording) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRecorderRef.current = new MediaRecorder(stream);
@@ -210,7 +213,7 @@ export default function CognitiveAssessment() {
   };
 
   const handleStopRecording = () => {
-    if (mediaRecorderRef.current) {
+    if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
       setIsRecording(false);
     }
@@ -344,38 +347,40 @@ export default function CognitiveAssessment() {
                   ref={textareaRef}
                   name="userInput"
                   placeholder="For example, what did you do yesterday? Or, after the memory task, list the words you recall..."
-                  className="min-h-[180px] text-base pr-20"
+                  className="min-h-[180px] text-base"
                   required
                   disabled={isRecording || isTranscribing}
                 />
-                <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
-                  <Button 
-                    type="button" 
-                    size="icon"
-                    variant={isRecording ? "destructive" : "outline"}
-                    onClick={isRecording ? handleStopRecording : handleStartRecording}
-                    disabled={isTranscribing}
-                    aria-label={isRecording ? "Stop recording" : "Start recording"}
-                  >
-                    {isRecording ? <MicOff /> : <Mic />}
-                  </Button>
-                </div>
-                 {(isRecording || isTranscribing) && (
+                 {(isTranscribing) && (
                   <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center rounded-md backdrop-blur-sm z-20">
-                    {isRecording ? (
-                        <>
-                            <Waves className="h-10 w-10 text-destructive animate-pulse" />
-                            <p className="mt-2 text-sm font-medium text-destructive">Recording...</p>
-                        </>
-                    ) : (
-                        <>
-                            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                            <p className="mt-2 text-sm font-medium text-primary">Transcribing audio...</p>
-                        </>
-                    )}
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                    <p className="mt-2 text-sm font-medium text-primary">Transcribing audio...</p>
                   </div>
                 )}
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                  <Button 
+                    type="button" 
+                    onClick={handleStartRecording}
+                    disabled={isRecording || isTranscribing}
+                  >
+                    <Mic className="mr-2 h-4 w-4" /> Start Recording
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="destructive"
+                    onClick={handleStopRecording}
+                    disabled={!isRecording || isTranscribing}
+                  >
+                    <MicOff className="mr-2 h-4 w-4" /> Stop Recording
+                  </Button>
+              </div>
+              { isRecording && (
+                <div className="flex items-center justify-center gap-2 text-destructive font-medium animate-pulse">
+                    <Waves className="h-5 w-5" />
+                    <p>Recording in progress...</p>
+                </div>
+              )}
               <SubmitButton />
             </form>
           </TabsContent>
@@ -390,5 +395,7 @@ export default function CognitiveAssessment() {
     </Card>
   );
 }
+
+    
 
     
