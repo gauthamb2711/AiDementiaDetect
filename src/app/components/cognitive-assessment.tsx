@@ -2,13 +2,13 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { runCognitiveAnalysis, FormState, AnalysisResult, runSpeechToText, runClockAnalysis } from "@/app/actions";
+import { runCognitiveAnalysis, FormState, AnalysisResult, runSpeechToText, runClockAnalysis, runVoiceBiometricsAnalysis, VoiceBiometricsResult } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsDisplay from "./results-display";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil } from "lucide-react";
+import { Loader2, Mic, MicOff, Waves, HelpCircle, Pencil, FileAudio } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge";
 import ClockDrawingTest from "./clock-drawing-test";
+import VocalAnalysisTest from "./vocal-analysis-test";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
@@ -107,6 +108,7 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
 export default function CognitiveAssessment() {
   const [state, formAction] = useFormState(runCognitiveAnalysis, initialState);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [voiceResult, setVoiceResult] = useState<VoiceBiometricsResult | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const memoryTaskResultRef = useRef<string>("");
@@ -115,6 +117,7 @@ export default function CognitiveAssessment() {
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isAnalyzingClock, setIsAnalyzingClock] = useState(false);
+  const [isAnalyzingVoice, setIsAnalyzingVoice] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   
@@ -131,6 +134,8 @@ export default function CognitiveAssessment() {
 
   const handleClockAnalysis = async (imageDataUrl: string) => {
     setIsAnalyzingClock(true);
+    setResult(null);
+    setVoiceResult(null);
     const formData = new FormData();
     formData.append('drawing', imageDataUrl);
     const clockResult = await runClockAnalysis(formData);
@@ -145,6 +150,26 @@ export default function CognitiveAssessment() {
       });
     }
     setIsAnalyzingClock(false);
+  };
+  
+  const handleVoiceAnalysis = async (audioDataUrl: string) => {
+      setIsAnalyzingVoice(true);
+      setResult(null);
+      setVoiceResult(null);
+      const formData = new FormData();
+      formData.append('audio', audioDataUrl);
+      const voiceAnalysisResult = await runVoiceBiometricsAnalysis(formData);
+      
+      if (voiceAnalysisResult.success && voiceAnalysisResult.data) {
+          setVoiceResult(voiceAnalysisResult.data);
+      } else {
+          toast({
+              variant: "destructive",
+              title: "Voice Analysis Failed",
+              description: voiceAnalysisResult.message,
+          });
+      }
+      setIsAnalyzingVoice(false);
   };
 
 
@@ -210,6 +235,7 @@ export default function CognitiveAssessment() {
   useEffect(() => {
     if (state.success && state.data) {
       setResult(state.data);
+      setVoiceResult(null);
       formRef.current?.reset();
       memoryTaskResultRef.current = "";
     } else if (!state.success && state.message) {
@@ -223,10 +249,45 @@ export default function CognitiveAssessment() {
   
   const handleNewAnalysis = () => {
     setResult(null);
+    setVoiceResult(null);
   };
 
   if (result) {
     return <ResultsDisplay result={result} onNewAnalysis={handleNewAnalysis} />;
+  }
+  
+  if (voiceResult) {
+      return (
+          <Card className="w-full max-w-2xl shadow-xl rounded-xl animate-in fade-in-0 zoom-in-95">
+              <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Vocal Biomarker Report</CardTitle>
+                  <CardDescription>
+                      This report shows an analysis of vocal characteristics which can be indicators of cognitive health.
+                  </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                  <div className="space-y-4">
+                      <h3 className="font-semibold text-lg">Pitch Analysis</h3>
+                      <p className="text-foreground/80 p-4 bg-secondary rounded-lg border">{voiceResult.pitchAnalysis}</p>
+                  </div>
+                  <div className="space-y-4">
+                      <h3 className="font-semibold text-lg">Jitter and Shimmer Analysis</h3>
+                      <p className="text-foreground/80 p-4 bg-secondary rounded-lg border">{voiceResult.jitterAndShimmerAnalysis}</p>
+                  </div>
+                  <div className="space-y-4">
+                      <h3 className="font-semibold text-lg">Speech Rate and Pauses</h3>
+                      <p className="text-foreground/80 p-4 bg-secondary rounded-lg border">{voiceResult.speechRateAndPauses}</p>
+                  </div>
+                  <div className="space-y-4">
+                      <h3 className="font-semibold text-lg">Vocal Health Summary</h3>
+                      <p className="text-foreground/80 p-4 bg-primary/10 rounded-lg border border-primary/20">{voiceResult.vocalHealthSummary}</p>
+                  </div>
+                  <Button onClick={handleNewAnalysis} className="w-full" variant="outline">
+                      Start New Analysis
+                  </Button>
+              </CardContent>
+          </Card>
+      );
   }
 
   return (
@@ -253,9 +314,10 @@ export default function CognitiveAssessment() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="text">Text & Speech</TabsTrigger>
-            <TabsTrigger value="drawing">Clock Drawing Test</TabsTrigger>
+            <TabsTrigger value="drawing">Clock Drawing</TabsTrigger>
+            <TabsTrigger value="voice">Vocal Analysis</TabsTrigger>
           </TabsList>
           <TabsContent value="text" className="pt-4">
              <div className="space-y-4 mb-6">
@@ -271,7 +333,7 @@ export default function CognitiveAssessment() {
                   required
                   disabled={isRecording || isTranscribing}
                 />
-                <div className="absolute top-3 right-3 flex flex-col gap-2 z-30">
+                <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
                   <Button 
                     type="button" 
                     size="icon"
@@ -304,6 +366,9 @@ export default function CognitiveAssessment() {
           </TabsContent>
           <TabsContent value="drawing" className="pt-4">
             <ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} />
+          </TabsContent>
+           <TabsContent value="voice" className="pt-4">
+            <VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} />
           </TabsContent>
         </Tabs>
       </CardContent>

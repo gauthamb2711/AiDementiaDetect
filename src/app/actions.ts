@@ -3,6 +3,7 @@
 import { analyzeUserInputForDementiaSigns } from "@/ai/flows/analyze-user-input-for-dementia-signs";
 import { analyzeClockDrawing } from "@/ai/flows/analyze-clock-drawing";
 import { speechToText } from "@/ai/flows/speech-to-text";
+import { analyzeVoiceBiometrics } from "@/ai/flows/analyze-voice-biometrics";
 import { z } from "zod";
 
 const cognitiveAnalysisSchema = z.object({
@@ -25,6 +26,20 @@ export type FormState = {
   message: string;
   data?: AnalysisResult;
 };
+
+export type VoiceBiometricsResult = {
+    pitchAnalysis: string;
+    jitterAndShimmerAnalysis: string;
+    speechRateAndPauses: string;
+    vocalHealthSummary: string;
+};
+
+export type VoiceAnalysisFormState = {
+    success: boolean;
+    message: string;
+    data?: VoiceBiometricsResult;
+};
+
 
 export async function runCognitiveAnalysis(
   prevState: FormState,
@@ -126,5 +141,44 @@ export async function runSpeechToText(formData: FormData): Promise<{transcriptio
   } catch(e) {
     console.error(e);
     return { error: 'An error occurred during transcription.' };
+  }
+}
+
+const voiceBiometricsSchema = z.object({
+  audio: z.string(),
+});
+
+export async function runVoiceBiometricsAnalysis(formData: FormData): Promise<VoiceAnalysisFormState> {
+  const validatedFields = voiceBiometricsSchema.safeParse({
+    audio: formData.get("audio"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: "Invalid audio data provided.",
+    };
+  }
+  
+  try {
+    const result = await analyzeVoiceBiometrics({
+      audioRecording: validatedFields.data.audio,
+    });
+    
+    if (!result) {
+        return { success: false, message: "Analysis failed. The AI model did not return a result. Please try again." };
+    }
+
+    return {
+      success: true,
+      message: "Analysis successful.",
+      data: result,
+    };
+  } catch (error) {
+    console.error("Voice Biometrics Analysis Error:", error);
+    return {
+      success: false,
+      message: "An unexpected error occurred during voice analysis. Please try again later.",
+    };
   }
 }
