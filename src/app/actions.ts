@@ -10,6 +10,7 @@ import { MindyChatInputSchema, MindyChatOutputSchema, MindyChatHistorySchema, ty
 import { generateFocusPuzzle, analyzeFocusPuzzle, type Puzzle, type FocusAnalysisInput, type FocusAnalysisOutput } from "@/ai/flows/focus-pulse";
 import { generateChallengeSentence, analyzeReverseRecall, type Sentence, type ReverseRecallInput, type AnalysisResult as ReverseRecallAnalysisResult } from "@/ai/flows/reverse-recall-challenge";
 import { generateSoundPrompt, analyzeSoundRecall, type SoundPrompt, type SoundRecallInput, type AnalysisResult as SoundRecallAnalysisResult } from "@/ai/flows/imaginary-sound-recall";
+import { generateCreativePrompt, analyzeCreativeResponse, type CreativePrompt, type CreativeResponseInput, type AnalysisResult as CreativeAnalysisResult } from "@/ai/flows/creative-thinking-spark";
 
 import { z } from "zod";
 
@@ -74,6 +75,12 @@ export type ReverseRecallState = {
 export type SoundRecallState = {
     prompt?: SoundPrompt;
     analysis?: SoundRecallAnalysisResult;
+    error?: string;
+}
+
+export type CreativeSparkState = {
+    prompt?: CreativePrompt;
+    analysis?: CreativeAnalysisResult;
     error?: string;
 }
 
@@ -354,6 +361,26 @@ export async function runSoundRecallAnalysis(input: SoundRecallInput): Promise<S
         return { analysis };
     } catch (error) {
         console.error("Error analyzing sound recall:", error);
+        return { error: "Could not analyze your answer. Please try again." };
+    }
+}
+
+export async function getNewCreativePrompt(): Promise<CreativeSparkState> {
+    try {
+        const prompt = await generateCreativePrompt();
+        return { prompt };
+    } catch (error) {
+        console.error("Error generating creative prompt:", error);
+        return { error: "Could not generate a new prompt. Please try again." };
+    }
+}
+
+export async function runCreativeResponseAnalysis(input: CreativeResponseInput): Promise<CreativeSparkState> {
+    try {
+        const analysis = await analyzeCreativeResponse(input);
+        return { analysis };
+    } catch (error) {
+        console.error("Error analyzing creative response:", error);
         return { error: "Could not analyze your answer. Please try again." };
     }
 }
