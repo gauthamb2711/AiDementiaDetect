@@ -87,7 +87,7 @@ export default function AppLayout() {
                 isLeftSidebarOpen ? "pl-64" : "pl-20"
             )}>
                 <main className="flex-1 overflow-auto">
-                    <div className="mx-auto max-w-4xl p-4 h-full flex items-center justify-center">
+                    <div className="mx-auto max-w-4xl p-4">
                         <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
                     </div>
                 </main>

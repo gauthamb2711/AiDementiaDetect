@@ -314,8 +314,8 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
   }
 
   return (
-    <div className="w-full h-full flex items-center justify-center">
-        <div className="max-w-2xl w-full">
+    <div className="w-full py-8">
+        <div className="max-w-2xl w-full mx-auto">
             {view === "chat" && <MindyChat />}
             {view === "text" && (
                 <Card className="w-full rounded-none border-0 sm:border sm:rounded-lg">
