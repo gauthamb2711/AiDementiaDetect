@@ -2,10 +2,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { useTheme } from "next-themes";
 import { 
   BrainCircuit, Bot, MessageSquareText, Pencil, Waves, BookOpen, Zap, 
-  Repeat, Ear, Sparkles, Layers, Milestone, PanelLeft, PanelRight, Sun, Moon
+  Repeat, Ear, Sparkles, Layers, Milestone, PanelLeft, PanelRight
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
@@ -28,23 +27,7 @@ const assessments: { id: AssessmentView; name: string; icon: React.ElementType }
   { id: "maze", name: "Word Maze", icon: Milestone },
 ];
 
-function ThemeToggle() {
-    const { setTheme, theme } = useTheme()
-   
-    return (
-        <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            >
-            <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            <span className="sr-only">Toggle theme</span>
-        </Button>
-    )
-}
-
-function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean, onToggle: () => void }) {
+function LeftSidebar({ activeView, setActiveView, isOpen }: { activeView: AssessmentView, setActiveView: (view: AssessmentView) => void, isOpen: boolean }) {
   return (
     <TooltipProvider delayDuration={0}>
       <aside className={cn("fixed top-0 left-0 z-40 h-screen bg-background/60 backdrop-blur-lg border-r border-white/5 overflow-y-auto overflow-x-hidden transition-all duration-300", isOpen ? "w-64" : "w-20")}>
@@ -56,9 +39,7 @@ function LeftSidebar({ activeView, setActiveView, isOpen, onToggle }: { activeVi
                 </h1>
             </div>
         </div>
-        <div className="absolute top-4 right-4">
-            <ThemeToggle />
-        </div>
+        
         <nav className="flex flex-col gap-2 px-2 py-4">
           {assessments.map((item) => (
             <Tooltip key={item.id}>
@@ -100,7 +81,7 @@ export default function AppLayout() {
         <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950" />
         
         <div className="flex h-screen">
-            <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} onToggle={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)} />
+            <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} />
             
             <div className={cn("flex-1 flex flex-col transition-all duration-300", 
                 isLeftSidebarOpen ? "pl-64" : "pl-20"
