@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   BrainCircuit, Bot, MessageSquareText, Pencil, Waves, BookOpen, Zap, 
   Repeat, Ear, Sparkles, Layers, Milestone, PanelLeft, PanelRight
@@ -10,6 +10,9 @@ import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze";
 
@@ -68,24 +71,100 @@ function LeftSidebar({ activeView, setActiveView, isOpen }: { activeView: Assess
   );
 }
 
+function AgeGate({ open, onAgeSubmit }: { open: boolean, onAgeSubmit: (age: number) => void }) {
+    const [ageInput, setAgeInput] = useState("");
+    const [error, setError] = useState("");
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const ageNum = parseInt(ageInput, 10);
+        if (isNaN(ageNum) || ageNum < 18 || ageNum > 100) {
+            setError("Please enter a valid age between 18 and 100.");
+            return;
+        }
+        setError("");
+        onAgeSubmit(ageNum);
+    };
+
+    return (
+        <Dialog open={open}>
+            <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
+                <DialogHeader>
+                    <DialogTitle>Welcome to ClarityCog</DialogTitle>
+                    <DialogDescription>
+                        Please enter your age to continue. This helps in providing a personalized assessment experience.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="age" className="text-right">
+                            Age
+                        </Label>
+                        <Input
+                            id="age"
+                            type="number"
+                            value={ageInput}
+                            onChange={(e) => setAgeInput(e.target.value)}
+                            className="col-span-3"
+                            placeholder="e.g., 55"
+                            required
+                        />
+                    </div>
+                    {error && <p className="text-destructive text-sm text-center col-span-4">{error}</p>}
+                    <Button type="submit">Continue</Button>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function AppLayout() {
   const [activeView, setActiveView] = useState<AssessmentView>("chat");
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
+  const [age, setAge] = useState<number | null>(null);
+  const [isAgeSet, setIsAgeSet] = useState(false);
 
+  useEffect(() => {
+    // Check local storage for a saved age to persist session
+    const savedAge = localStorage.getItem("userAge");
+    if (savedAge) {
+      setAge(parseInt(savedAge, 10));
+      setIsAgeSet(true);
+    }
+  }, []);
+
+  const handleAgeSubmit = (submittedAge: number) => {
+    setAge(submittedAge);
+    setIsAgeSet(true);
+    localStorage.setItem("userAge", submittedAge.toString());
+  };
+  
   const handleNewAnalysis = () => {
     // This function can be used to reset state if needed
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+        <AgeGate open={!isAgeSet} onAgeSubmit={handleAgeSubmit} />
+        
         <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950" />
         
-        <div className="flex h-screen">
+        <div className={cn("flex h-screen", !isAgeSet && "blur-sm pointer-events-none")}>
             <LeftSidebar activeView={activeView} setActiveView={setActiveView} isOpen={isLeftSidebarOpen} />
             
             <div className={cn("flex-1 flex flex-col transition-all duration-300", 
                 isLeftSidebarOpen ? "pl-64" : "pl-20"
             )}>
+                 <header className="flex h-16 items-center justify-end px-6 border-b border-white/10">
+                    {age && (
+                        <div className="flex items-center gap-4">
+                            <span className="font-semibold text-primary">Age: {age}</span>
+                            <Button variant="ghost" size="sm" onClick={() => setIsAgeSet(false)}>
+                                Change Age
+                            </Button>
+                        </div>
+                    )}
+                </header>
                 <main className="flex-1 overflow-auto">
                     <div className="mx-auto max-w-4xl p-4">
                         <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} />
