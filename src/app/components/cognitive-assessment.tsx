@@ -22,8 +22,9 @@ import ImaginarySoundRecall from "./imaginary-sound-recall";
 import CreativeThinkingSpark from "./creative-thinking-spark";
 import RealitySwapCheck from "./reality-swap-check";
 import WordMazeChallenge from "./word-maze-challenge";
+import DashboardOverview from "./dashboard-overview";
 
-type AssessmentView = "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze" | "results";
+type AssessmentView = "dashboard" | "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze" | "results";
 
 const initialState: FormState = {
   success: false,
@@ -118,7 +119,11 @@ function MemoryGame({ onComplete }: { onComplete: (result: string) => void }) {
   return null;
 }
 
-export default function CognitiveAssessment({ view, onNewAnalysis }: { view: AssessmentView, onNewAnalysis: () => void }) {
+export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }: { 
+  view: AssessmentView, 
+  onNewAnalysis: () => void,
+  onNavigate?: (view: any) => void 
+}) {
   const [state, formAction] = useActionState(runCognitiveAnalysis, initialState);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [voiceResult, setVoiceResult] = useState<VoiceBiometricsResult | null>(null);
@@ -314,11 +319,12 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
   }
 
   return (
-    <div className="w-full py-8">
-        <div className="max-w-2xl w-full mx-auto">
+    <div className="w-full py-2">
+        <div className="max-w-4xl w-full mx-auto">
+            {view === "dashboard" && <DashboardOverview onStartModule={onNavigate || (() => {})} />}
             {view === "chat" && <MindyChat />}
             {view === "text" && (
-                <Card className="w-full rounded-none border-0 sm:border sm:rounded-lg">
+                <Card className="w-full rounded-none border-0 sm:border sm:rounded-lg max-w-2xl mx-auto">
                     <CardHeader>
                         <CardTitle className="text-2xl">Speech & Text Analysis</CardTitle>
                         <CardDescription>Describe your day, use your voice, or take a memory test.</CardDescription>
@@ -374,20 +380,16 @@ export default function CognitiveAssessment({ view, onNewAnalysis }: { view: Ass
                     </CardContent>
                 </Card>
             )}
-            {view === "drawing" && <ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} />}
-            {view === "voice" && <VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} />}
-            {view === "story" && <StoryBuilder onComplete={handleAnalysisComplete} />}
-            {view === "focus" && <FocusPulse onComplete={handleAnalysisComplete} />}
-            {view === "recall" && <ReverseRecallChallenge onComplete={handleAnalysisComplete} />}
-            {view === "sound" && <ImaginarySoundRecall onComplete={handleAnalysisComplete} />}
-            {view === "spark" && <CreativeThinkingSpark onComplete={handleAnalysisComplete} />}
-            {view === "reality" && <RealitySwapCheck onComplete={handleAnalysisComplete} />}
-            {view === "maze" && <WordMazeChallenge onComplete={handleAnalysisComplete} />}
+            {view === "drawing" && <div className="max-w-2xl mx-auto"><ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} /></div>}
+            {view === "voice" && <div className="max-w-2xl mx-auto"><VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} /></div>}
+            {view === "story" && <div className="max-w-2xl mx-auto"><StoryBuilder onComplete={handleAnalysisComplete} /></div>}
+            {view === "focus" && <div className="max-w-2xl mx-auto"><FocusPulse onComplete={handleAnalysisComplete} /></div>}
+            {view === "recall" && <div className="max-w-2xl mx-auto"><ReverseRecallChallenge onComplete={handleAnalysisComplete} /></div>}
+            {view === "sound" && <div className="max-w-2xl mx-auto"><ImaginarySoundRecall onComplete={handleAnalysisComplete} /></div>}
+            {view === "spark" && <div className="max-w-2xl mx-auto"><CreativeThinkingSpark onComplete={handleAnalysisComplete} /></div>}
+            {view === "reality" && <div className="max-w-2xl mx-auto"><RealitySwapCheck onComplete={handleAnalysisComplete} /></div>}
+            {view === "maze" && <div className="max-w-2xl mx-auto"><WordMazeChallenge onComplete={handleAnalysisComplete} /></div>}
         </div>
     </div>
   );
 }
-
-    
-
-    

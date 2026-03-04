@@ -1,16 +1,41 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AppLayout from "@/app/components/app-layout";
 import LandingPage from "@/app/components/landing-page";
+import AuthPage from "@/app/components/auth-page";
 
 export default function Home() {
-  const [hasStarted, setHasStarted] = useState(false);
+  const [view, setView] = useState<'landing' | 'auth' | 'app'>('landing');
 
-  if (!hasStarted) {
-    return <LandingPage onStart={() => setHasStarted(true)} />;
+  useEffect(() => {
+    const user = localStorage.getItem("currentUser");
+    if (user) {
+      setView('app');
+    }
+  }, []);
+
+  const handleStart = () => {
+    setView('auth');
+  };
+
+  const handleAuthSuccess = () => {
+    setView('app');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("currentUser");
+    setView('auth');
+  };
+
+  if (view === 'landing') {
+    return <LandingPage onStart={handleStart} />;
   }
 
-  return <AppLayout />;
+  if (view === 'auth') {
+    return <AuthPage onAuthSuccess={handleAuthSuccess} />;
+  }
+
+  return <AppLayout onLogout={handleLogout} />;
 }
