@@ -161,34 +161,44 @@ export default function AppLayout({ onLogout }: { onLogout: () => void }) {
   const [currentUser, setCurrentUser] = useState<any>(null);
 
   useEffect(() => {
+    // Fetch user from local storage
     const user = JSON.parse(localStorage.getItem("currentUser") || "null");
     setCurrentUser(user);
 
-    const savedAge = localStorage.getItem(`userAge_${user?.email}`);
-    if (savedAge) {
-      setAge(parseInt(savedAge, 10));
-      setIsAgeSet(true);
+    if (user) {
+      const savedAge = localStorage.getItem(`userAge_${user.email}`);
+      if (savedAge) {
+        setAge(parseInt(savedAge, 10));
+        setIsAgeSet(true);
+      }
     }
   }, []);
 
   const handleAgeSubmit = (submittedAge: number) => {
     setAge(submittedAge);
     setIsAgeSet(true);
-    localStorage.setItem(`userAge_${currentUser?.email}`, submittedAge.toString());
+    if (currentUser?.email) {
+      localStorage.setItem(`userAge_${currentUser.email}`, submittedAge.toString());
+    }
   };
   
-  const handleNewAnalysis = () => {};
+  const handleNewAnalysis = () => {
+    // Optional logic for resetting analysis state
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-        <AgeGate open={!isAgeSet} onAgeSubmit={handleAgeSubmit} />
+        <AgeGate open={!isAgeSet && !!currentUser} onAgeSubmit={handleAgeSubmit} />
         
+        {/* Background Gradients */}
         <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950" />
         
-        <div className={cn("flex h-screen transition-all duration-700", (!isAgeSet) && "blur-xl scale-105 pointer-events-none")}>
+        <div className={cn("flex h-screen transition-all duration-700", (!isAgeSet && !!currentUser) && "blur-xl scale-105 pointer-events-none")}>
             <LeftSidebar 
               activeView={activeView} 
-              setActiveView={setActiveView} 
+              setActiveView={(view) => {
+                setActiveView(view);
+              }} 
               isOpen={isLeftSidebarOpen} 
               onLogout={onLogout}
             />
@@ -198,32 +208,32 @@ export default function AppLayout({ onLogout }: { onLogout: () => void }) {
             )}>
                  <header className="flex h-16 items-center justify-between px-6 border-b border-white/10 bg-background/40 backdrop-blur-md sticky top-0 z-30">
                     <div className="flex items-center gap-2">
-                       <h2 className="text-lg font-semibold capitalize">{activeView.replace('-', ' ')}</h2>
+                       <h2 className="text-lg font-semibold capitalize tracking-tight">{activeView.replace('-', ' ')}</h2>
                     </div>
                     
                     <div className="flex items-center gap-4">
-                        {age && (
-                            <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary hidden sm:block">
-                              Age: {age}
+                        {age !== null && (
+                            <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary animate-in fade-in slide-in-from-right-2">
+                              Age {age}
                             </div>
                         )}
                         
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="rounded-full bg-white/5 border border-white/10 h-9 w-9">
-                              <UserIcon className="w-4 h-4" />
+                            <Button variant="ghost" size="icon" className="rounded-full bg-white/5 border border-white/10 h-9 w-9 hover:bg-white/10 transition-colors">
+                              <UserIcon className="w-4 h-4 text-muted-foreground" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-56 bg-indigo-950/95 backdrop-blur-xl border-white/10">
                             <DropdownMenuLabel>
-                              <p className="text-sm font-medium">{currentUser?.name}</p>
-                              <p className="text-xs text-muted-foreground truncate">{currentUser?.email}</p>
+                              <p className="text-sm font-medium">{currentUser?.name || "Guest"}</p>
+                              <p className="text-xs text-muted-foreground truncate">{currentUser?.email || ""}</p>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator className="bg-white/10" />
-                            <DropdownMenuItem onClick={() => setIsAgeSet(false)} className="cursor-pointer">
-                               Update Age
+                            <DropdownMenuItem onClick={() => setIsAgeSet(false)} className="cursor-pointer focus:bg-white/10">
+                               Update Profile
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={onLogout} className="text-destructive cursor-pointer">
+                            <DropdownMenuItem onClick={onLogout} className="text-destructive cursor-pointer focus:bg-destructive/10">
                                Logout
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -232,11 +242,16 @@ export default function AppLayout({ onLogout }: { onLogout: () => void }) {
                 </header>
                 <main className="flex-1 overflow-auto">
                     <div className="mx-auto max-w-5xl p-4 md:p-8">
-                        <CognitiveAssessment view={activeView} onNewAnalysis={handleNewAnalysis} onNavigate={setActiveView} />
+                        <CognitiveAssessment 
+                          view={activeView} 
+                          onNewAnalysis={handleNewAnalysis} 
+                          onNavigate={(view) => setActiveView(view)} 
+                        />
                     </div>
                 </main>
             </div>
 
+            {/* Toggle Sidebar Button */}
             <Button
                 variant="ghost"
                 size="icon"

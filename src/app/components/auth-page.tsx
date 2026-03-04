@@ -27,7 +27,7 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
     const password = formData.get("password") as string;
     const name = formData.get("name") as string || "User";
 
-    // Simple mock auth with localStorage
+    // Mock authentication logic using localStorage
     setTimeout(() => {
       if (type === 'signup') {
         const users = JSON.parse(localStorage.getItem("app_users") || "[]");
@@ -35,14 +35,16 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
         localStorage.setItem("app_users", JSON.stringify(users));
       }
 
+      // Set session
       localStorage.setItem("currentUser", JSON.stringify({ email, name }));
       setIsLoading(false);
       onAuthSuccess();
+      
       toast({
         title: type === 'login' ? "Welcome Back!" : "Account Created!",
-        description: "You've successfully authenticated.",
+        description: `Successfully signed in as ${name}.`,
       });
-    }, 1500);
+    }, 1200);
   };
 
   return (
@@ -60,23 +62,23 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
         <CardHeader>
           <CardTitle className="text-2xl text-center">Secure Access</CardTitle>
           <CardDescription className="text-center">
-            Login or sign up to track your cognitive wellness.
+            Log in or sign up to track your cognitive wellness journey.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/5">
+            <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/10">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="login">
+            <TabsContent value="login" className="animate-in fade-in-50 duration-500">
               <form onSubmit={(e) => handleAuth('login', e)} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input id="email" name="email" type="email" placeholder="m@example.com" className="pl-10 bg-white/5 border-white/10" required />
+                    <Input id="email" name="email" type="email" placeholder="email@example.com" className="pl-10 bg-white/5 border-white/10" required />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -86,26 +88,26 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
                     <Input id="password" name="password" type="password" placeholder="••••••••" className="pl-10 bg-white/5 border-white/10" required />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-12 mt-4 font-bold" disabled={isLoading}>
+                <Button type="submit" className="w-full h-12 mt-4 font-bold transition-all active:scale-95" disabled={isLoading}>
                   {isLoading ? <Loader2 className="animate-spin mr-2" /> : "Sign In"}
                 </Button>
               </form>
             </TabsContent>
 
-            <TabsContent value="signup">
+            <TabsContent value="signup" className="animate-in fade-in-50 duration-500">
               <form onSubmit={(e) => handleAuth('signup', e)} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Full Name</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input id="signup-name" name="name" type="text" placeholder="John Doe" className="pl-10 bg-white/5 border-white/10" required />
+                    <Input id="signup-name" name="name" type="text" placeholder="Your Name" className="pl-10 bg-white/5 border-white/10" required />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input id="signup-email" name="email" type="email" placeholder="m@example.com" className="pl-10 bg-white/5 border-white/10" required />
+                    <Input id="signup-email" name="email" type="email" placeholder="email@example.com" className="pl-10 bg-white/5 border-white/10" required />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -115,7 +117,7 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
                     <Input id="signup-password" name="password" type="password" className="pl-10 bg-white/5 border-white/10" required />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-12 mt-4 font-bold" disabled={isLoading}>
+                <Button type="submit" className="w-full h-12 mt-4 font-bold transition-all active:scale-95" disabled={isLoading}>
                   {isLoading ? <Loader2 className="animate-spin mr-2" /> : "Create Account"}
                 </Button>
               </form>
@@ -123,13 +125,13 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
           </Tabs>
         </CardContent>
         <CardFooter className="flex flex-col gap-2">
-          <p className="text-xs text-center text-muted-foreground">
+          <p className="text-[10px] text-center text-muted-foreground">
             By continuing, you agree to our Terms of Service and Privacy Policy.
           </p>
         </CardFooter>
       </Card>
       
-      <p className="mt-8 text-sm text-muted-foreground flex items-center gap-1">
+      <p className="mt-8 text-sm text-muted-foreground flex items-center gap-1 animate-pulse">
         Secured by ClarityCog AI <ArrowRight className="w-3 h-3" />
       </p>
     </div>

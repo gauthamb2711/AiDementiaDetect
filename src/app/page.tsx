@@ -10,6 +10,7 @@ export default function Home() {
   const [view, setView] = useState<'landing' | 'auth' | 'app'>('landing');
 
   useEffect(() => {
+    // Check if user is already logged in
     const user = localStorage.getItem("currentUser");
     if (user) {
       setView('app');
@@ -17,10 +18,12 @@ export default function Home() {
   }, []);
 
   const handleStart = () => {
+    // Navigate from Landing to Login/Signup
     setView('auth');
   };
 
   const handleAuthSuccess = () => {
+    // Navigate from Auth to Main App
     setView('app');
   };
 

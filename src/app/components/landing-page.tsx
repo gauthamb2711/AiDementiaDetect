@@ -16,7 +16,7 @@ interface LandingPageProps {
 
 export default function LandingPage({ onStart }: LandingPageProps) {
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/30">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/30 overflow-x-hidden">
       {/* Background Glows */}
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/20 blur-[120px] animate-pulse" />
@@ -32,7 +32,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
             ClarityCog
           </span>
         </div>
-        <Button onClick={onStart} variant="outline" className="rounded-full border-primary/20 hover:bg-primary/10">
+        <Button onClick={onStart} variant="outline" className="rounded-full border-primary/20 hover:bg-primary/10 transition-all duration-300">
           Get Started
         </Button>
       </header>
@@ -67,7 +67,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
             { label: "Data Security", value: "100%", icon: ShieldCheck },
             { label: "User Support", value: "24/7", icon: Heart },
           ].map((stat, i) => (
-            <div key={i} className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <div key={i} className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:border-primary/30 transition-colors duration-300">
               <stat.icon className="w-6 h-6 text-primary mb-3" />
               <div className="text-3xl font-bold mb-1">{stat.value}</div>
               <div className="text-sm text-muted-foreground">{stat.label}</div>
@@ -123,7 +123,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
               color: "text-orange-400"
             }
           ].map((feature, i) => (
-            <Card key={i} className="bg-white/5 border-white/10 hover:border-primary/50 transition-colors group">
+            <Card key={i} className="bg-white/5 border-white/10 hover:border-primary/50 transition-all duration-300 group cursor-default">
               <CardContent className="p-8">
                 <feature.icon className={`w-10 h-10 mb-6 transition-transform group-hover:scale-110 ${feature.color}`} />
                 <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
