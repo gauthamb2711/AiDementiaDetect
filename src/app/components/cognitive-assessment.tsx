@@ -139,6 +139,12 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
+  // Reset results when view changes to allow navigation between modules
+  useEffect(() => {
+    setResult(null);
+    setVoiceResult(null);
+  }, [view]);
+
   const saveToHistory = useCallback((type: string, data: any) => {
     const user = JSON.parse(localStorage.getItem("currentUser") || "{}");
     if (!user.email) return;
@@ -414,4 +420,3 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
     </div>
   );
 }
-
