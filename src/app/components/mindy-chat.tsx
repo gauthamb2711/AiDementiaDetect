@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -20,7 +21,11 @@ function ChatSubmitButton() {
   );
 }
 
-export default function MindyChat() {
+interface MindyChatProps {
+  onObservationGenerated?: (observation: string, result: any) => void;
+}
+
+export default function MindyChat({ onObservationGenerated }: MindyChatProps) {
   const [history, setHistory] = useState<MindyChatHistory>([]);
   const [userInput, setUserInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -69,6 +74,11 @@ export default function MindyChat() {
       setHistory(prev => [...prev, { role: "model" as const, content: mindyResponse }]);
       setObservation(result.data.observation);
       setAvatarGlow('pink');
+      
+      // Notify parent to save observation to history
+      if (onObservationGenerated) {
+        onObservationGenerated(result.data.observation, result.data);
+      }
     } else {
       setHistory(prev => [...prev, { role: "model" as const, content: "I'm having a little trouble connecting right now. Please try again in a moment." }]);
       setAvatarGlow('blue');

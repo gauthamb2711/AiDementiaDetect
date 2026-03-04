@@ -138,6 +138,23 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
   const [isAnalyzingVoice, setIsAnalyzingVoice] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+
+  const saveToHistory = useCallback((type: string, data: any) => {
+    const user = JSON.parse(localStorage.getItem("currentUser") || "{}");
+    if (!user.email) return;
+
+    const historyKey = `assessments_${user.email}`;
+    const history = JSON.parse(localStorage.getItem(historyKey) || "[]");
+    
+    const newEntry = {
+      id: Date.now(),
+      type: type,
+      timestamp: new Date().toISOString(),
+      result: data
+    };
+
+    localStorage.setItem(historyKey, JSON.stringify([newEntry, ...history]));
+  }, []);
   
   const handleMemoryTaskComplete = (result: string) => {
     memoryTaskResultRef.current = result;
@@ -161,6 +178,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
     
     if (clockResult.success && clockResult.data) {
        setResult(clockResult.data);
+       saveToHistory("Clock Drawing", clockResult.data);
     } else {
        toast({
         variant: "destructive",
@@ -181,6 +199,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
       
       if (voiceAnalysisResult.success && voiceAnalysisResult.data) {
           setVoiceResult(voiceAnalysisResult.data);
+          saveToHistory("Vocal Analysis", voiceAnalysisResult.data);
       } else {
           toast({
               variant: "destructive",
@@ -258,6 +277,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
     if (state.success && state.data) {
       setResult(state.data);
       setVoiceResult(null);
+      saveToHistory("Text & Speech", state.data);
       formRef.current?.reset();
       memoryTaskResultRef.current = "";
     } else if (!state.success && state.message) {
@@ -267,7 +287,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
         description: state.message,
       });
     }
-  }, [state, toast]);
+  }, [state, toast, saveToHistory]);
   
   const handleNew = () => {
     setResult(null);
@@ -275,9 +295,10 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
     onNewAnalysis();
   }
 
-  const handleAnalysisComplete = (analysisResult: AnalysisResult) => {
+  const handleAnalysisComplete = (analysisResult: AnalysisResult, type: string) => {
     setResult(analysisResult);
     setVoiceResult(null);
+    saveToHistory(type, analysisResult);
   };
 
   if (result) {
@@ -322,7 +343,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
     <div className="w-full py-2">
         <div className="max-w-4xl w-full mx-auto">
             {view === "dashboard" && <DashboardOverview onStartModule={onNavigate || (() => {})} />}
-            {view === "chat" && <MindyChat />}
+            {view === "chat" && <MindyChat onObservationGenerated={(obs, modelResult) => saveToHistory("Mindy Chat", { observations: obs, ...modelResult })} />}
             {view === "text" && (
                 <Card className="w-full rounded-none border-0 sm:border sm:rounded-lg max-w-2xl mx-auto">
                     <CardHeader>
@@ -382,14 +403,15 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
             )}
             {view === "drawing" && <div className="max-w-2xl mx-auto"><ClockDrawingTest onComplete={handleClockAnalysis} isAnalyzing={isAnalyzingClock} /></div>}
             {view === "voice" && <div className="max-w-2xl mx-auto"><VocalAnalysisTest onComplete={handleVoiceAnalysis} isAnalyzing={isAnalyzingVoice} /></div>}
-            {view === "story" && <div className="max-w-2xl mx-auto"><StoryBuilder onComplete={handleAnalysisComplete} /></div>}
-            {view === "focus" && <div className="max-w-2xl mx-auto"><FocusPulse onComplete={handleAnalysisComplete} /></div>}
-            {view === "recall" && <div className="max-w-2xl mx-auto"><ReverseRecallChallenge onComplete={handleAnalysisComplete} /></div>}
-            {view === "sound" && <div className="max-w-2xl mx-auto"><ImaginarySoundRecall onComplete={handleAnalysisComplete} /></div>}
-            {view === "spark" && <div className="max-w-2xl mx-auto"><CreativeThinkingSpark onComplete={handleAnalysisComplete} /></div>}
-            {view === "reality" && <div className="max-w-2xl mx-auto"><RealitySwapCheck onComplete={handleAnalysisComplete} /></div>}
-            {view === "maze" && <div className="max-w-2xl mx-auto"><WordMazeChallenge onComplete={handleAnalysisComplete} /></div>}
+            {view === "story" && <div className="max-w-2xl mx-auto"><StoryBuilder onComplete={(res) => handleAnalysisComplete(res, "Story Builder")} /></div>}
+            {view === "focus" && <div className="max-w-2xl mx-auto"><FocusPulse onComplete={(res) => handleAnalysisComplete(res, "Focus Pulse")} /></div>}
+            {view === "recall" && <div className="max-w-2xl mx-auto"><ReverseRecallChallenge onComplete={(res) => handleAnalysisComplete(res, "Reverse Recall")} /></div>}
+            {view === "sound" && <div className="max-w-2xl mx-auto"><ImaginarySoundRecall onComplete={(res) => handleAnalysisComplete(res, "Sound Recall")} /></div>}
+            {view === "spark" && <div className="max-w-2xl mx-auto"><CreativeThinkingSpark onComplete={(res) => handleAnalysisComplete(res, "Creative Spark")} /></div>}
+            {view === "reality" && <div className="max-w-2xl mx-auto"><RealitySwapCheck onComplete={(res) => handleAnalysisComplete(res, "Reality Swap")} /></div>}
+            {view === "maze" && <div className="max-w-2xl mx-auto"><WordMazeChallenge onComplete={(res) => handleAnalysisComplete(res, "Word Maze")} /></div>}
         </div>
     </div>
   );
 }
+
