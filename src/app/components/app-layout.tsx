@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react";
 import { 
   BrainCircuit, Bot, MessageSquareText, Pencil, Waves, BookOpen, Zap, 
   Repeat, Ear, Sparkles, Layers, Milestone, PanelLeft, PanelRight,
-  LayoutDashboard, LogOut, User as UserIcon
+  LayoutDashboard, LogOut, User as UserIcon, Wind
 } from "lucide-react";
 import CognitiveAssessment from "./cognitive-assessment";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 
-type AssessmentView = "dashboard" | "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze";
+type AssessmentView = "dashboard" | "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze" | "meditation";
 
 const assessments: { id: AssessmentView; name: string; icon: React.ElementType }[] = [
   { id: "dashboard", name: "Dashboard", icon: LayoutDashboard },
@@ -38,6 +38,7 @@ const assessments: { id: AssessmentView; name: string; icon: React.ElementType }
   { id: "spark", name: "Creative Spark", icon: Sparkles },
   { id: "reality", name: "Reality Swap", icon: Layers },
   { id: "maze", name: "Word Maze", icon: Milestone },
+  { id: "meditation", name: "Meditation", icon: Wind },
 ];
 
 function LeftSidebar({ activeView, setActiveView, isOpen, onLogout }: { 

@@ -23,8 +23,9 @@ import CreativeThinkingSpark from "./creative-thinking-spark";
 import RealitySwapCheck from "./reality-swap-check";
 import WordMazeChallenge from "./word-maze-challenge";
 import DashboardOverview from "./dashboard-overview";
+import Meditation from "./meditation";
 
-type AssessmentView = "dashboard" | "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze" | "results";
+type AssessmentView = "dashboard" | "chat" | "text" | "drawing" | "voice" | "story" | "focus" | "recall" | "sound" | "spark" | "reality" | "maze" | "meditation" | "results";
 
 const initialState: FormState = {
   success: false,
@@ -416,6 +417,7 @@ export default function CognitiveAssessment({ view, onNewAnalysis, onNavigate }:
             {view === "spark" && <div className="max-w-2xl mx-auto"><CreativeThinkingSpark onComplete={(res) => handleAnalysisComplete(res, "Creative Spark")} /></div>}
             {view === "reality" && <div className="max-w-2xl mx-auto"><RealitySwapCheck onComplete={(res) => handleAnalysisComplete(res, "Reality Swap")} /></div>}
             {view === "maze" && <div className="max-w-2xl mx-auto"><WordMazeChallenge onComplete={(res) => handleAnalysisComplete(res, "Word Maze")} /></div>}
+            {view === "meditation" && <div className="max-w-2xl mx-auto"><Meditation /></div>}
         </div>
     </div>
   );
