@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { 
   Wind, Play, Pause, RotateCcw, Volume2, VolumeX, 
-  Sparkles, Leaf, Sun, Moon
+  Sparkles, Leaf, Sun, Moon, CloudRain, Trees, Waves as WavesIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
 
 type MeditationMode = "relax" | "focus" | "energy";
+type Atmosphere = "none" | "rain" | "forest" | "waves";
 
 const modes: Record<MeditationMode, { 
   name: string, 
@@ -26,18 +27,29 @@ const modes: Record<MeditationMode, {
   energy: { name: "Mental Energy", inhale: 6, hold: 2, exhale: 4, color: "text-orange-400", icon: Sun },
 };
 
+const atmospheres: { id: Atmosphere; name: string; icon: React.ElementType; url: string }[] = [
+    { id: "none", name: "Silent", icon: VolumeX, url: "" },
+    { id: "rain", name: "Soft Rain", icon: CloudRain, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" }, // Placeholder for demo
+    { id: "forest", name: "Forest", icon: Trees, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }, // Placeholder
+    { id: "waves", name: "Waves", icon: WavesIcon, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }, // Placeholder
+];
+
 export default function Meditation() {
   const [isActive, setIsActive] = useState(false);
   const [mode, setMode] = useState<MeditationMode>("relax");
+  const [atmosphere, setAtmosphere] = useState<Atmosphere>("none");
   const [phase, setPhase] = useState<"inhale" | "hold" | "exhale">("inhale");
   const [seconds, setSeconds] = useState(0);
   const [totalTime, setTotalTime] = useState(0);
+  const [volume, setVolume] = useState(75);
   const [muted, setMuted] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentMode = modes[mode];
 
+  // Timer logic for breathing and session duration
   useEffect(() => {
     if (isActive) {
       timerRef.current = setInterval(() => {
@@ -52,6 +64,7 @@ export default function Meditation() {
     };
   }, [isActive]);
 
+  // Phase transition logic
   useEffect(() => {
     const { inhale, hold, exhale } = currentMode;
     if (phase === "inhale" && seconds >= inhale) {
@@ -66,6 +79,23 @@ export default function Meditation() {
     }
   }, [seconds, phase, currentMode]);
 
+  // Audio handling
+  useEffect(() => {
+    if (audioRef.current) {
+        audioRef.current.volume = muted ? 0 : volume / 100;
+    }
+  }, [volume, muted]);
+
+  useEffect(() => {
+    if (isActive && atmosphere !== "none" && !muted) {
+        audioRef.current?.play().catch(() => {
+            console.log("Audio playback blocked by browser until user interaction.");
+        });
+    } else {
+        audioRef.current?.pause();
+    }
+  }, [isActive, atmosphere, muted]);
+
   const toggleMeditation = () => {
     setIsActive(!isActive);
     if (!isActive) {
@@ -79,6 +109,9 @@ export default function Meditation() {
     setPhase("inhale");
     setSeconds(0);
     setTotalTime(0);
+    if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+    }
   };
 
   const formatTime = (totalSeconds: number) => {
@@ -101,6 +134,8 @@ export default function Meditation() {
     return "scale-100";
   };
 
+  const selectedAtmosphere = atmospheres.find(a => a.id === atmosphere);
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <Card className="bg-white/5 border-white/10 backdrop-blur-xl overflow-hidden">
@@ -109,37 +144,64 @@ export default function Meditation() {
             <Wind className="w-8 h-8 text-primary" /> Clarity Calm
           </CardTitle>
           <CardDescription>
-            Harmonize your mind and body with guided breathing patterns.
+            Harmonize your mind and body with guided breathing and ambient sounds.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col items-center py-10">
+        <CardContent className="flex flex-col items-center py-6">
           
-          <div className="grid grid-cols-3 gap-4 mb-12 w-full max-w-md">
-            {(Object.keys(modes) as MeditationMode[]).map((m) => {
-              const M = modes[m];
-              return (
-                <Button
-                  key={m}
-                  variant="ghost"
-                  className={cn(
-                    "flex flex-col h-24 gap-2 rounded-2xl border transition-all",
-                    mode === m 
-                      ? "bg-primary/20 border-primary text-primary" 
-                      : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
-                  )}
-                  onClick={() => {
-                    setMode(m);
-                    if (isActive) resetMeditation();
-                  }}
-                >
-                  <M.icon className="w-6 h-6" />
-                  <span className="text-xs font-bold">{M.name}</span>
-                </Button>
-              );
-            })}
+          <div className="w-full max-w-md space-y-6">
+            {/* Mode Selection */}
+            <div className="grid grid-cols-3 gap-3">
+                {(Object.keys(modes) as MeditationMode[]).map((m) => {
+                const M = modes[m];
+                return (
+                    <Button
+                    key={m}
+                    variant="ghost"
+                    className={cn(
+                        "flex flex-col h-20 gap-1 rounded-xl border transition-all p-2",
+                        mode === m 
+                        ? "bg-primary/20 border-primary text-primary" 
+                        : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
+                    )}
+                    onClick={() => {
+                        setMode(m);
+                        if (isActive) resetMeditation();
+                    }}
+                    >
+                    <M.icon className="w-5 h-5" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider">{M.name}</span>
+                    </Button>
+                );
+                })}
+            </div>
+
+            {/* Atmosphere Selection */}
+            <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest text-center">Select Atmosphere</p>
+                <div className="grid grid-cols-4 gap-2">
+                    {atmospheres.map((a) => (
+                        <Button
+                            key={a.id}
+                            variant="ghost"
+                            size="sm"
+                            className={cn(
+                                "flex flex-col h-16 gap-1 rounded-xl border transition-all",
+                                atmosphere === a.id 
+                                ? "bg-blue-500/20 border-blue-500 text-blue-400" 
+                                : "bg-white/5 border-white/10 text-muted-foreground"
+                            )}
+                            onClick={() => setAtmosphere(a.id)}
+                        >
+                            <a.icon className="w-4 h-4" />
+                            <span className="text-[9px] font-bold">{a.name}</span>
+                        </Button>
+                    ))}
+                </div>
+            </div>
           </div>
 
-          <div className="relative w-64 h-64 flex items-center justify-center mb-12">
+          <div className="relative w-64 h-64 flex items-center justify-center my-8">
             {/* Background Glow */}
             <div className={cn(
               "absolute inset-0 rounded-full blur-[60px] opacity-20 transition-all duration-[4000ms]",
@@ -148,22 +210,22 @@ export default function Meditation() {
             
             {/* Breathing Circle */}
             <div className={cn(
-              "w-48 h-48 rounded-full border-4 border-primary/30 flex flex-col items-center justify-center transition-all ease-in-out",
+              "w-44 h-44 rounded-full border-4 border-primary/30 flex flex-col items-center justify-center transition-all ease-in-out",
               getCircleScale(),
               phase === "inhale" ? "duration-[4000ms]" : phase === "exhale" ? "duration-[8000ms]" : "duration-500"
             )}>
                 <div className="bg-primary/20 rounded-full w-full h-full absolute animate-pulse" />
                 <div className="relative z-10 text-center">
-                    <p className="text-xl font-bold tracking-tight">{getPhaseText()}</p>
-                    {isActive && <p className="text-4xl font-extrabold mt-1">{currentMode[phase] - seconds}</p>}
+                    <p className="text-lg font-bold tracking-tight">{getPhaseText()}</p>
+                    {isActive && <p className="text-3xl font-extrabold mt-1">{currentMode[phase] - seconds}</p>}
                 </div>
             </div>
           </div>
 
           <div className="text-center space-y-4 w-full max-w-sm">
             <div className="flex items-center justify-between px-4">
-                <div className="text-sm font-medium text-muted-foreground">Session Duration</div>
-                <div className="text-lg font-bold font-mono">{formatTime(totalTime)}</div>
+                <div className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Session Progress</div>
+                <div className="text-lg font-bold font-mono text-primary">{formatTime(totalTime)}</div>
             </div>
             
             <div className="flex gap-4">
@@ -181,18 +243,36 @@ export default function Meditation() {
                 <Button 
                     variant="outline" 
                     size="lg" 
-                    className="w-14 h-14 rounded-2xl border-white/10 bg-white/5"
+                    className="w-14 h-14 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10"
                     onClick={resetMeditation}
                 >
                     <RotateCcw className="h-5 w-5" />
                 </Button>
             </div>
 
-            <div className="flex items-center gap-4 pt-4">
-                <Button variant="ghost" size="icon" onClick={() => setMuted(!muted)}>
-                    {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-                </Button>
-                <Slider defaultValue={[75]} max={100} step={1} className="flex-1" />
+            {/* Ambient Sound Controls */}
+            <div className="space-y-2 pt-2">
+                <div className="flex items-center justify-between px-2">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Ambient Volume</p>
+                    <p className="text-[10px] font-bold text-primary">{muted ? 'Muted' : `${volume}%`}</p>
+                </div>
+                <div className="flex items-center gap-4">
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8 text-muted-foreground"
+                        onClick={() => setMuted(!muted)}
+                    >
+                        {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                    </Button>
+                    <Slider 
+                        value={[volume]} 
+                        onValueChange={(val) => setVolume(val[0])}
+                        max={100} 
+                        step={1} 
+                        className="flex-1" 
+                    />
+                </div>
             </div>
           </div>
         </CardContent>
@@ -205,31 +285,40 @@ export default function Meditation() {
               <Leaf className="w-4 h-4 text-green-400" /> Grounding
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Sit comfortably with your back straight and eyes gently closed.
+          <CardContent className="text-[11px] text-muted-foreground leading-relaxed">
+            Sit comfortably with your back straight and eyes gently closed to anchor your awareness.
           </CardContent>
         </Card>
         <Card className="bg-white/5 border-white/10">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Wind className="w-4 h-4 text-blue-400" /> Flow
+              <Wind className="w-4 h-4 text-blue-400" /> Natural Flow
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Allow your breath to move naturally. Don't force the rhythm.
+          <CardContent className="text-[11px] text-muted-foreground leading-relaxed">
+            Allow the breath to move naturally. Use the visual guide to pace your lungs without force.
           </CardContent>
         </Card>
         <Card className="bg-white/5 border-white/10">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-400" /> Focus
+              <Sparkles className="w-4 h-4 text-purple-400" /> Cognitive Focus
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Gently bring your mind back to the circle whenever it wanders.
+          <CardContent className="text-[11px] text-muted-foreground leading-relaxed">
+            Gently bring your mind back to the breathing circle whenever it wanders to external thoughts.
           </CardContent>
         </Card>
       </div>
+
+      {/* Hidden Audio Element */}
+      {selectedAtmosphere && selectedAtmosphere.url && (
+        <audio 
+            ref={audioRef}
+            src={selectedAtmosphere.url}
+            loop
+        />
+      )}
     </div>
   );
 }
