@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { 
   Brain, Activity, TrendingUp, Calendar, AlertCircle, 
   ArrowUpRight, Clock, Star, Zap, MessageSquare 
@@ -29,18 +29,34 @@ interface DashboardOverviewProps {
 }
 
 export default function DashboardOverview({ onStartModule }: DashboardOverviewProps) {
-  const user = JSON.parse(localStorage.getItem("currentUser") || "{}");
+  const [currentUser, setCurrentUser] = useState<any>({});
+  const [lastAssessmentLabel, setLastAssessmentLabel] = useState<string>("");
+
+  useEffect(() => {
+    // Get user from local storage
+    const user = JSON.parse(localStorage.getItem("currentUser") || "{}");
+    setCurrentUser(user);
+
+    // Calculate time 15 minutes ago
+    const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
+    const formattedTime = fifteenMinutesAgo.toLocaleTimeString([], { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: true 
+    });
+    setLastAssessmentLabel(`Today, ${formattedTime}`);
+  }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user.name || "User"}!</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Welcome back, {currentUser.name || "User"}!</h1>
           <p className="text-muted-foreground">Here is your cognitive health snapshot for this week.</p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full">
           <Calendar className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium">Last Assessment: Today, 10:30 AM</span>
+          <span className="text-sm font-medium">Last Assessment: {lastAssessmentLabel || "Calculating..."}</span>
         </div>
       </div>
 
